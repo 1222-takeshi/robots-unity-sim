@@ -24,6 +24,13 @@ GPU ワークステーション上の `~/occupancy-dataset/<scene>/` に次を�
 `scripts/env.sh`・`scripts/stage.sh` に記録してある。以降はこのリポジトリのルートで実行する。
 段階0の環境スクリプトは `HOME` とキャッシュの場所を変更するため、作業パスは読み込み前に絶対パスで変数に入れる。
 
+公開リポジトリに含まれないもの: 上の `trial_log.md`、試行側 `$trial/scripts/` の `env.sh`・`stage.sh`・
+`colmap_compat.sh`、作業側 `$work/scripts/` の `fetch_subset.py`・`remotezip.py`・`recover_colmap_model.sh`、
+venv 内の `sitecustomize.py`、`logs/` の実行ログ。
+公開側からは確認できず、これらを使わない再現は確認していない。`remotezip.py` の由来とライセンスは未確認。
+後述の表の Google Drive ファイル ID は Nerfstudio の `download_data.py`（Apache-2.0）に載っている ID と同じ。
+サンプルデータ自体の利用条件は、この文書では確認していない。再配布や公開の前に配布元で確認する。
+
 ```bash
 trial="$HOME/recon-trial-2026-11-28"
 work="$HOME/recon-2b-2026-11-28"
