@@ -1,0 +1,24 @@
+{
+  "documents": ["README.md", "docs/README.ja.md"],
+  "sections": {
+    "layout": ["what is here|layout|structure|overview", "構成|概要"],
+    "status": ["status|verifi", "確認|検証"],
+    "requirements": ["requirements|prerequisites", "必要|要件|前提"],
+    "quickstart": ["quick[ -]?start|getting started", "クイックスタート|はじめに"],
+    "tests": ["test", "テスト"],
+    "issues": ["known issues|limitations", "既知|制限"],
+    "credits": ["third.party|attribution", "第三者|サードパーティ"]
+  },
+  "packages": "ros2_ws/src",
+  "profiles": "profiles",
+  "robots": "unity/Assets/Robots",
+  "unity_packages": "unity/Packages",
+  "path_roots": ["tools", "docker", "docs", "unity", "ros2_ws", "profiles", "Assets", ".github", "object_definitions"],
+  "relevant": [
+    "ros2_ws/src/*/package.xml", "ros2_ws/src/*/setup.py", "ros2_ws/src/*/launch/*",
+    "ros2_ws/src/*/msg/*", "ros2_ws/src/*/srv/*", "ros2_ws/src/*/action/*",
+    "profiles/*.yaml", "profiles/*.yml", "docker/compose.yaml", "docker/*/Dockerfile",
+    "docker/common/ros-env", "tools/mac/*.sh", "unity/ProjectSettings/ProjectVersion.txt",
+    "unity/Packages/*/package.json", "unity/Packages/*/Runtime/*.cs", "unity/Assets/*.unity"
+  ]
+}

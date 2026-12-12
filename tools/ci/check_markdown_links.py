@@ -12,13 +12,10 @@ LINK = re.compile(r'(?<!\!)\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
 SKIP_DIRS = {'.git', 'Library', 'node_modules'}
 
 
-def main(argv):
-    root = Path(argv[1] if len(argv) > 1 else '.').resolve()
+def check_links(root, documents):
     bad = []
     count = 0
-    for md in sorted(root.rglob('*.md')):
-        if SKIP_DIRS & set(md.relative_to(root).parts):
-            continue
+    for md in documents:
         in_fence = False
         for lineno, line in enumerate(md.read_text(encoding='utf-8').splitlines(), 1):
             if line.lstrip().startswith('```'):
@@ -34,6 +31,14 @@ def main(argv):
                 count += 1
                 if not (md.parent / path).exists():
                     bad.append(f'{md.relative_to(root)}:{lineno}: broken link -> {target}')
+    return count, bad
+
+
+def main(argv):
+    root = Path(argv[1] if len(argv) > 1 else '.').resolve()
+    documents = (md for md in sorted(root.rglob('*.md'))
+                 if not SKIP_DIRS & set(md.relative_to(root).parts))
+    count, bad = check_links(root, documents)
     for b in bad:
         print(b)
     print(f'checked {count} relative links, {len(bad)} broken')
