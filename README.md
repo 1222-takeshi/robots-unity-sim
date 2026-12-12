@@ -35,7 +35,7 @@ The design documents record results with pass/fail criteria that were fixed befo
 - **Reinforcement / imitation learning:** simulation-only experiments with fixed pass lines. Some results are recorded as *not passing* (for example the first reach-task PPO run reached 77 % against a 90 % line, see [docs/so101/rl_training.md](docs/so101/rl_training.md)). Treat them as small experiments, not benchmarks.
 - **Quadruped / humanoid:** covered by unit tests and Unity editor tests; no physical robot involved.
 - **Not verified on real hardware:** the SO-101 `mode:=real` path has **not** been run on a physical arm. [docs/so101/real_hardware.md](docs/so101/real_hardware.md) lists what remains to be confirmed.
-- **Unity EditMode tests** exist but are not run in CI (they need a licensed Unity editor), and I have not re-run them for this public snapshot.
+- **Unity EditMode tests** exist but are not run in CI (they need a licensed Unity editor), and remain unverified here.
 
 ## Requirements
 
@@ -82,7 +82,7 @@ The same checks run in GitHub Actions on hosted runners (`.github/workflows/ci.y
 
 ## Known issues
 
-- Two tests in `tools/sim2real/test_object_definition_compat.py` fail on this snapshot (see the deselect flags above).
+- Two tests in `tools/sim2real/test_object_definition_compat.py` are excluded from CI because of known failures (see the deselect flags above).
 - Some documents and code comments refer to design notes, experiment records and sibling repositories (`diff-drive-robot`, `inverted_pendulum`, `mini-quadruped`) that are not part of this repository.
 - `docs/` is mostly Japanese, and several files are working notes rather than polished guides.
 
