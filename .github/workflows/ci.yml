@@ -67,3 +67,10 @@ jobs:
 
       - name: Check relative Markdown links
         run: python3 tools/ci/check_markdown_links.py .
+
+      - name: Check public content with generic rules
+        env:
+          PUBLIC_DENYLIST: .missing-ci-denylist
+        run: |
+          python3 -m unittest discover -s tools/ci -p test_public_gate.py
+          python3 tools/ci/public_gate.py tree --allow-missing-denylist
