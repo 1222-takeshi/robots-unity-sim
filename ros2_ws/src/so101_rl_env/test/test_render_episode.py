@@ -36,7 +36,7 @@ def _context(**overrides):
                 'type_id': 'block_cube_40', 'schema_version': 1,
                 'definition_version': 1,
                 'normalized_text_sha256': 'a' * 64,
-                'repository': '1222-takeshi/robots-unity-sim-public',
+                'repository': '1222-takeshi/robots-unity-sim',
                 'index_path': 'object_definitions/index.yaml'},
             'object_definition_repo_commit': 'b' * 40},
     }

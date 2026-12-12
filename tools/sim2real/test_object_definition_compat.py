@@ -34,7 +34,7 @@ def test_legacy_reference():
     assert LEGACY_OBJECT_REFERENCE == {
         **EXPLICIT_REFERENCE,
         'normalized_text_sha256': LEGACY_HASH,
-        'repository': '1222-takeshi/robots-unity-sim-public',
+        'repository': '1222-takeshi/robots-unity-sim',
         'index_path': 'object_definitions/index.yaml',
     }
     reference = legacy_object_reference()
