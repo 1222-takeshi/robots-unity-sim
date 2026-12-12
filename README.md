@@ -18,6 +18,14 @@ Most documents under `docs/` are written in Japanese. This is a personal hobby p
 | `docs/` | Design notes, specs and procedures ([F1 setup guide](docs/F1_README.md), [SO-101](docs/so101/), [sim-to-real](docs/sim2real/)) |
 | `profiles/`, `object_definitions/` | Per-unit parameter profiles and object definitions |
 
+ROS 2 packages and profile files
+
+- `humanoid_description`, `humanoid_gait`, `humanoid_hardware`
+- `quadruped_description`, `quadruped_gait`, `quadruped_hardware`
+- `sim2real_bringup`, `sim2real_drivers`, `sim_common_bringup`
+- `so101_description`, `so101_eval`, `so101_hardware`, `so101_joint_commander`, `so101_moveit_config`, `so101_rl_env`, `so101_trajectory_bridge`, `so101_unity_bringup`
+- `profiles/diffdrive/default.yaml`, `profiles/humanoid/default.yaml`, `profiles/quadruped/default.yaml`, `profiles/so101/candidate-stiffness40000.yaml`, `profiles/so101/default.yaml`
+
 ## Status: what has and has not been verified
 
 The design documents record results with pass/fail criteria that were fixed before running; failures are kept as failures. In short:

@@ -1,7 +1,7 @@
 # Lightweight CI that runs on GitHub-hosted runners only.
 #
 # What it covers: the pure-Python unit tests (no ROS 2, no Unity, no GPU),
-# the SO-101 mesh checksums, and relative Markdown links.
+# the SO-101 mesh checksums, Markdown links and README consistency.
 # What it does NOT cover: colcon builds / ROS-dependent packages, Unity EditMode
 # tests (they need a licensed Unity editor), and anything involving real hardware.
 
@@ -9,6 +9,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
     branches: [main]
   push:
     branches: [main]
@@ -61,6 +62,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check README freshness
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          README_EXEMPT: ${{ contains(github.event.pull_request.labels.*.name, 'readme-not-needed') }}
+        run: |
+          python3 -m unittest discover -s tools/ci -p test_readme_freshness.py
+          python3 tools/ci/readme_freshness.py
 
       - name: Verify SO-101 STL checksums
         run: cd unity/Assets/Robots/SO101/Urdf && sha256sum -c SHA256SUMS
