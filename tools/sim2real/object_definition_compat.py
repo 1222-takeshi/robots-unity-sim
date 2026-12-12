@@ -23,7 +23,7 @@ LEGACY_OBJECT_REFERENCE = {
     'schema_version': 1,
     'definition_version': 1,
     'normalized_text_sha256': '576b66a6df9caa1fdbb7ce7cda04ece97cab59c9069383ff0e30a46863c9a7c4',
-    'repository': '1222-takeshi/robots-unity-sim-public',
+    'repository': '1222-takeshi/robots-unity-sim',
     'index_path': 'object_definitions/index.yaml',
 }
 DEFINITION_IDENTITY_KEYS = ('type_id', 'schema_version', 'definition_version')

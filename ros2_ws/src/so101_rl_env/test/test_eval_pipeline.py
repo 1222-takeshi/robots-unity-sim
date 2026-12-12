@@ -16,7 +16,7 @@ _FAKE_OBJECT_DEFINITION = {
     'schema_version': 1,
     'definition_version': 1,
     'normalized_text_sha256': 'a' * 64,
-    'repository': '1222-takeshi/robots-unity-sim-public',
+    'repository': '1222-takeshi/robots-unity-sim',
     'index_path': 'object_definitions/index.yaml',
 }
 _FAKE_REPO_COMMIT = 'b' * 40
