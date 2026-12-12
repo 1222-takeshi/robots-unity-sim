@@ -1,0 +1,694 @@
+{
+  "vla5": {
+    "source": "vla5_eval/formal/result.json",
+    "n": 440,
+    "A": {
+      "reach": 369,
+      "enter": 278,
+      "close": 248,
+      "grasp": 248,
+      "success": 185,
+      "warning": 30
+    },
+    "B": {
+      "reach": 369,
+      "enter": 279,
+      "close": 248,
+      "grasp": 248,
+      "success": 185,
+      "warning": 31
+    },
+    "A_anomalies": [],
+    "A_grasp_failure_class": {
+      "never_entered": 162,
+      "entered_no_close": 30
+    },
+    "B_non_nested": {
+      "enter_0.03_without_reach_0.06": 0,
+      "close_inside_without_enter_0.03": 0,
+      "grasp_established_without_close_inside": 0,
+      "success_without_grasp_established": 0
+    },
+    "B_grasp_failure_class": {
+      "reach_shortfall": 71,
+      "sphere_shortfall": 90,
+      "no_inside_close": 31,
+      "no_attachment": 0
+    }
+  },
+  "vla4": {
+    "source": "vla4_eval/formal/result.json",
+    "n": 440,
+    "A": {
+      "reach": 339,
+      "enter": 154,
+      "close": 125,
+      "grasp": 130,
+      "success": 99,
+      "warning": 29
+    },
+    "B": {
+      "reach": 339,
+      "enter": 154,
+      "close": 130,
+      "grasp": 130,
+      "success": 99,
+      "warning": 24
+    },
+    "A_anomalies": [],
+    "A_grasp_failure_class": {
+      "closed_before_entry": 296,
+      "closed_after_exit": 14
+    },
+    "B_non_nested": {
+      "enter_0.03_without_reach_0.06": 0,
+      "close_inside_without_enter_0.03": 0,
+      "grasp_established_without_close_inside": 0,
+      "success_without_grasp_established": 0
+    }
+  },
+  "vla_gate": {
+    "G0": {
+      "source": "vla4_gate_measurement/g0_result.json",
+      "n": 200,
+      "A": {
+        "reach": 146,
+        "enter": 56,
+        "close": 43,
+        "grasp": 46,
+        "success": 40,
+        "warning": 13
+      },
+      "B": {
+        "reach": 146,
+        "enter": 56,
+        "close": 46,
+        "grasp": 46,
+        "success": 40,
+        "warning": 10
+      },
+      "A_anomalies": [],
+      "A_grasp_failure_class": {
+        "closed_before_entry": 147,
+        "closed_after_exit": 7
+      },
+      "B_non_nested": {
+        "enter_0.03_without_reach_0.06": 0,
+        "close_inside_without_enter_0.03": 0,
+        "grasp_established_without_close_inside": 0,
+        "success_without_grasp_established": 0
+      }
+    },
+    "G1": {
+      "source": "vla4_gate_measurement/g1_result.json",
+      "n": 200,
+      "A": {
+        "reach": 175,
+        "enter": 104,
+        "close": 92,
+        "grasp": 92,
+        "success": 75,
+        "warning": 12
+      },
+      "B": {
+        "reach": 175,
+        "enter": 104,
+        "close": 92,
+        "grasp": 92,
+        "success": 75,
+        "warning": 12
+      },
+      "A_anomalies": [],
+      "A_grasp_failure_class": {
+        "entered_no_close": 12,
+        "never_entered": 96
+      },
+      "B_non_nested": {
+        "enter_0.03_without_reach_0.06": 0,
+        "close_inside_without_enter_0.03": 0,
+        "grasp_established_without_close_inside": 0,
+        "success_without_grasp_established": 0
+      }
+    }
+  },
+  "act_gate": {
+    "C0": {
+      "per_seed": {
+        "ts1": {
+          "source": "gate_reopen_measurement/diag_c0_ts1.json",
+          "n": 200,
+          "A": {
+            "reach": 164,
+            "enter": 95,
+            "close": 56,
+            "grasp": 56,
+            "success": 56,
+            "warning": 39
+          },
+          "B": {
+            "reach": 164,
+            "enter": 95,
+            "close": 57,
+            "grasp": 56,
+            "success": 56,
+            "warning": 38
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "closed_before_entry": 98,
+            "entered_no_close": 14,
+            "never_entered": 12,
+            "closed_after_exit": 20
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts2": {
+          "source": "gate_reopen_measurement/diag_c0_ts2.json",
+          "n": 200,
+          "A": {
+            "reach": 179,
+            "enter": 92,
+            "close": 58,
+            "grasp": 59,
+            "success": 58,
+            "warning": 34
+          },
+          "B": {
+            "reach": 179,
+            "enter": 92,
+            "close": 59,
+            "grasp": 59,
+            "success": 58,
+            "warning": 33
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "closed_before_entry": 106,
+            "entered_no_close": 8,
+            "closed_after_exit": 19,
+            "never_entered": 8
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts3": {
+          "source": "gate_reopen_measurement/diag_c0_ts3.json",
+          "n": 200,
+          "A": {
+            "reach": 163,
+            "enter": 82,
+            "close": 53,
+            "grasp": 53,
+            "success": 53,
+            "warning": 29
+          },
+          "B": {
+            "reach": 163,
+            "enter": 82,
+            "close": 53,
+            "grasp": 53,
+            "success": 53,
+            "warning": 29
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "closed_before_entry": 111,
+            "entered_no_close": 13,
+            "closed_after_exit": 12,
+            "never_entered": 11
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        }
+      },
+      "total": {
+        "n": 600,
+        "A": {
+          "reach": 506,
+          "enter": 269,
+          "close": 167,
+          "grasp": 168,
+          "success": 167,
+          "warning": 102
+        },
+        "B": {
+          "reach": 506,
+          "enter": 269,
+          "close": 169,
+          "grasp": 168,
+          "success": 167,
+          "warning": 100
+        }
+      }
+    },
+    "C1": {
+      "per_seed": {
+        "ts1": {
+          "source": "gate_reopen_measurement/diag_c1_ts1.json",
+          "n": 200,
+          "A": {
+            "reach": 196,
+            "enter": 164,
+            "close": 139,
+            "grasp": 139,
+            "success": 139,
+            "warning": 25
+          },
+          "B": {
+            "reach": 196,
+            "enter": 164,
+            "close": 139,
+            "grasp": 139,
+            "success": 139,
+            "warning": 25
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "entered_no_close": 25,
+            "never_entered": 36
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts2": {
+          "source": "gate_reopen_measurement/diag_c1_ts2.json",
+          "n": 200,
+          "A": {
+            "reach": 194,
+            "enter": 159,
+            "close": 143,
+            "grasp": 143,
+            "success": 142,
+            "warning": 16
+          },
+          "B": {
+            "reach": 194,
+            "enter": 159,
+            "close": 143,
+            "grasp": 143,
+            "success": 142,
+            "warning": 16
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "entered_no_close": 16,
+            "never_entered": 41
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts3": {
+          "source": "gate_reopen_measurement/diag_c1_ts3.json",
+          "n": 200,
+          "A": {
+            "reach": 191,
+            "enter": 148,
+            "close": 127,
+            "grasp": 127,
+            "success": 127,
+            "warning": 21
+          },
+          "B": {
+            "reach": 191,
+            "enter": 148,
+            "close": 127,
+            "grasp": 127,
+            "success": 127,
+            "warning": 21
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "never_entered": 52,
+            "entered_no_close": 21
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        }
+      },
+      "total": {
+        "n": 600,
+        "A": {
+          "reach": 581,
+          "enter": 471,
+          "close": 409,
+          "grasp": 409,
+          "success": 408,
+          "warning": 62
+        },
+        "B": {
+          "reach": 581,
+          "enter": 471,
+          "close": 409,
+          "grasp": 409,
+          "success": 408,
+          "warning": 62
+        }
+      }
+    },
+    "C2": {
+      "per_seed": {
+        "ts1": {
+          "source": "gate_reopen_measurement/diag_c2_ts1.json",
+          "n": 200,
+          "A": {
+            "reach": 187,
+            "enter": 121,
+            "close": 56,
+            "grasp": 90,
+            "success": 85,
+            "warning": 65
+          },
+          "B": {
+            "reach": 187,
+            "enter": 121,
+            "close": 91,
+            "grasp": 90,
+            "success": 85,
+            "warning": 30
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "closed_before_entry": 69,
+            "entered_no_close": 14,
+            "never_entered": 12,
+            "closed_after_exit": 15
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts2": {
+          "source": "gate_reopen_measurement/diag_c2_ts2.json",
+          "n": 200,
+          "A": {
+            "reach": 189,
+            "enter": 116,
+            "close": 58,
+            "grasp": 87,
+            "success": 85,
+            "warning": 58
+          },
+          "B": {
+            "reach": 189,
+            "enter": 117,
+            "close": 87,
+            "grasp": 87,
+            "success": 85,
+            "warning": 30
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "closed_before_entry": 81,
+            "entered_no_close": 8,
+            "closed_after_exit": 16,
+            "never_entered": 8
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts3": {
+          "source": "gate_reopen_measurement/diag_c2_ts3.json",
+          "n": 200,
+          "A": {
+            "reach": 184,
+            "enter": 104,
+            "close": 53,
+            "grasp": 81,
+            "success": 80,
+            "warning": 51
+          },
+          "B": {
+            "reach": 184,
+            "enter": 104,
+            "close": 81,
+            "grasp": 81,
+            "success": 80,
+            "warning": 23
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "closed_before_entry": 86,
+            "entered_no_close": 13,
+            "closed_after_exit": 9,
+            "never_entered": 11
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        }
+      },
+      "total": {
+        "n": 600,
+        "A": {
+          "reach": 560,
+          "enter": 341,
+          "close": 167,
+          "grasp": 258,
+          "success": 250,
+          "warning": 174
+        },
+        "B": {
+          "reach": 560,
+          "enter": 342,
+          "close": 259,
+          "grasp": 258,
+          "success": 250,
+          "warning": 83
+        }
+      }
+    },
+    "C3": {
+      "per_seed": {
+        "ts1": {
+          "source": "gate_reopen_measurement/diag_c3_ts1.json",
+          "n": 200,
+          "A": {
+            "reach": 196,
+            "enter": 164,
+            "close": 139,
+            "grasp": 139,
+            "success": 139,
+            "warning": 25
+          },
+          "B": {
+            "reach": 196,
+            "enter": 164,
+            "close": 139,
+            "grasp": 139,
+            "success": 139,
+            "warning": 25
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "entered_no_close": 25,
+            "never_entered": 36
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts2": {
+          "source": "gate_reopen_measurement/diag_c3_ts2.json",
+          "n": 200,
+          "A": {
+            "reach": 194,
+            "enter": 159,
+            "close": 143,
+            "grasp": 143,
+            "success": 142,
+            "warning": 16
+          },
+          "B": {
+            "reach": 194,
+            "enter": 159,
+            "close": 143,
+            "grasp": 143,
+            "success": 142,
+            "warning": 16
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "entered_no_close": 16,
+            "never_entered": 41
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        },
+        "ts3": {
+          "source": "gate_reopen_measurement/diag_c3_ts3.json",
+          "n": 200,
+          "A": {
+            "reach": 191,
+            "enter": 148,
+            "close": 127,
+            "grasp": 127,
+            "success": 127,
+            "warning": 21
+          },
+          "B": {
+            "reach": 191,
+            "enter": 148,
+            "close": 127,
+            "grasp": 127,
+            "success": 127,
+            "warning": 21
+          },
+          "A_anomalies": [],
+          "A_grasp_failure_class": {
+            "never_entered": 52,
+            "entered_no_close": 21
+          },
+          "B_non_nested": {
+            "enter_0.03_without_reach_0.06": 0,
+            "close_inside_without_enter_0.03": 0,
+            "grasp_established_without_close_inside": 0,
+            "success_without_grasp_established": 0
+          }
+        }
+      },
+      "total": {
+        "n": 600,
+        "A": {
+          "reach": 581,
+          "enter": 471,
+          "close": 409,
+          "grasp": 409,
+          "success": 408,
+          "warning": 62
+        },
+        "B": {
+          "reach": 581,
+          "enter": 471,
+          "close": 409,
+          "grasp": 409,
+          "success": 408,
+          "warning": 62
+        }
+      }
+    }
+  },
+  "anchors": {
+    "VLA-5 B reach": {
+      "observed": 369,
+      "expected": 369,
+      "match": true
+    },
+    "VLA-5 B enter": {
+      "observed": 279,
+      "expected": 279,
+      "match": true
+    },
+    "VLA-5 B close": {
+      "observed": 248,
+      "expected": 248,
+      "match": true
+    },
+    "VLA-5 B grasp": {
+      "observed": 248,
+      "expected": 248,
+      "match": true
+    },
+    "VLA-5 B success": {
+      "observed": 185,
+      "expected": 185,
+      "match": true
+    },
+    "VLA-5 B warning": {
+      "observed": 31,
+      "expected": 31,
+      "match": true
+    },
+    "VLA-5 A enter": {
+      "observed": 278,
+      "expected": 278,
+      "match": true
+    },
+    "VLA-5 A warning": {
+      "observed": 30,
+      "expected": 30,
+      "match": true
+    },
+    "VLA-4 A close": {
+      "observed": 125,
+      "expected": 125,
+      "match": true
+    },
+    "VLA-4 B close": {
+      "observed": 130,
+      "expected": 130,
+      "match": true
+    },
+    "VLA gate G0 B warning": {
+      "observed": 10,
+      "expected": 10,
+      "match": true
+    },
+    "VLA gate G1 B warning": {
+      "observed": 12,
+      "expected": 12,
+      "match": true
+    },
+    "ACT C0 A warning": {
+      "observed": 102,
+      "expected": 102,
+      "match": true
+    },
+    "ACT C1 A warning": {
+      "observed": 62,
+      "expected": 62,
+      "match": true
+    },
+    "ACT C2 A warning": {
+      "observed": 174,
+      "expected": 174,
+      "match": true
+    },
+    "ACT C3 A warning": {
+      "observed": 62,
+      "expected": 62,
+      "match": true
+    }
+  }
+}

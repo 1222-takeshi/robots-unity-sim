@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>so101_trajectory_bridge</name>
+  <version>0.1.0</version>
+  <description>FollowJointTrajectory action servers that forward MoveIt trajectories to the existing so101_hardware driver contract (/joint_commands + /joint_states), so the same planning side works unchanged for sim (Unity), mock and real (STS3215) drivers.</description>
+  <maintainer email="maintainer@example.com">Takeshi Miura</maintainer>
+  <license>MIT</license>
+
+  <depend>rclpy</depend>
+  <depend>control_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>trajectory_msgs</depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -1,0 +1,83 @@
+# 屋内測位基準 タスク T2（周回）のシナリオ雛形（sim 側）。
+#
+# 基準：indoor-localization-criterion-2026-12-04.md（2026-12-04 に
+# 確定）§7 のタスク T2 を、sim 側の既存ハーネスに
+# 組み込むための登録様式。事前登録の書き方は基準の付録（事前登録の
+# 書き方の雛形）に沿う。解説は docs/sim2real/scenario_templates.md。
+#
+# 実行ハーネスは diff-drive-robot リポジトリの地図化走行
+# （tools/sim_eval/drive_mapping.py、実行は run_mapping.sh）。
+# 下の周回路は地図化走行に登録済みの経路と同値であり、地図化検証
+# 側の登録済み基準は本雛形では変更しない。本雛形は、地図化走行の
+# 記録を屋内測位基準の集計（tools/sim2real/eval_localization.py）
+# へ渡すための様式と変換手順を定める（基準 §12 の併記の形）。
+scenario: t2_laps
+task: T2
+
+# 周回路（/odom フレーム＝開始姿勢を原点とするフレーム、単位は m）。
+# 地図化走行の登録経路と同値：各周の頭に 360 度旋回、最後に
+# yaw 0 への整列。1 周分のウェイポイント列を laps の回数だけ
+# 繰り返す（基準 §7 の 1〜2 周の範囲）。
+route:
+  laps: 2
+  lap_waypoints:
+    - [1.2, 0.0]
+    - [1.2, 1.2]
+    - [-1.2, 1.2]
+    - [-1.2, -1.2]
+    - [1.2, -1.2]
+    - [1.2, 0.0]
+    - [0.0, 0.0]
+  structure: "spin 360 度 -> 周回 -> spin 360 度 -> 周回 -> align yaw 0"
+
+# 停止点と区間の取り方（phases.json からの導出規則）。
+# 変換は prepare_scenario_inputs.py t2 が行う。
+stops_and_segments:
+  stops: "goto 区間の終了（目標はそのウェイポイント）と、最終 align 区間の終了（目標は原点・yaw 0）を停止点とする"
+  segments: "周回区間（lap1 = [lap1_start, lap2_start)、lap2 = [lap2_start, run_end]）を、補正の効かない区間として副基準（ドリフト）の材料にする。構成 F2 では補正イベント列（--corrections）を別途与えれば、補正間隔の区間が自動で取り出される"
+
+# 事前登録の記載項目（基準 付録 A.1）。値が <...> の項目は登録側が
+# 埋める。本雛形で新たに決める数値は置かない。
+registration:
+  # 1. 対象と判定単位（基準 §3）
+  unit: "<ロボット個体（個体プロファイルの識別子）> x <推定構成>"
+  config: "<F0〜F4 のどれか、またはその組み合わせ>"
+  # 2. タスクの指定（基準 §7）。経路は固定しないことが基準の
+  #    形だが、本雛形は既存ハーネスの登録経路をそのまま使う。
+  #    試行回数は基準でも未決定（基準 §11.2）のため、登録側が
+  #    回数を明示して登録する。
+  task: "T2（周回）。上の route を 2 周する"
+  trials: "<登録側が明示する>"
+  # 3. 測定条件（基準 §2）。前提（屋内・平坦・通常の照明）から
+  #    外れる条件は判定対象ではなく参考記録として分ける。構成
+  #    F3 では環境条件（特徴の量・照明）を記録し条件別に分ける。
+  conditions:
+    lighting: "<照明>"
+    floor: "<床材>"
+    correction_interval: "<構成 F2 の場合：タグ配置による補正間隔>"
+  # 4. 真値の確保方法（基準 §9）。sim の真値はエンジンの真値。
+  #    記録仕様の ground_truth 欄には method: engine と記す。
+  truth: "engine（シミュレータの真値 /sim/truth）"
+  # 5. 主基準の判定の書き方（基準 §5、付録 A.1 の形のまま）
+  main_criterion: "停止点における位置誤差について、95 パーセンタイルが 0.05 m 以下、かつ最大値が 0.10 m 以下であること。停止点における向き誤差について、95 パーセンタイルが 3 度以下であること（最大値も参考として併記する）。集計対象は判定単位ごとに全停止点の誤差とし、推定誤差を主対象に、到達誤差も停止点で同じ統計量で集計する"
+  # 6. 副基準（ドリフト）の測定の書き方（基準 §6、付録 A.1 の形
+  #    のまま）。合格線の数値は未決定のため数値は書かない。
+  sub_criterion: "副基準の量は、補正の効かない区間における距離あたりの推定誤差の増加とする。周回区間を補正の効かない区間として取り出し、区間の距離と誤差増加を求める。副基準は測定値を記録し、主基準の判定結果と併記する。全体の合否は、副基準の合格線の数値が決まるまで保留として記録する"
+  # 7. 記録形式（基準 §9、付録 A.1）
+  recording: "run 単位で記録し、meta に測定条件を記録する。集計は eval_localization.py で行う"
+  # 8. 既存基準との関係（基準 §12）
+  relation_to_existing: "本登録は新設であり、地図化検証の登録済み基準を含む既存の事前登録済み基準の登録・合否には影響しない。遡及適用しない"
+
+# 記録の取り方。地図化走行の run ディレクトリ（RUN_DIR）に
+# 既存の記録器で一式が残る（run_mapping.sh）。
+recording_set:
+  truth: "truth.csv（record_truth.py）"
+  phases: "phases.json（drive_mapping.py）"
+  estimate:
+    odometry: "odom.csv（record_odom.py。構成 F0／F1 の推定系列）"
+    map_pose: "map_pose.csv（record_map_pose.py。構成 F3 の推定系列。集計入力への変換は prepare_scenario_inputs.py map-pose）"
+
+# 集計入力への変換と集計（判定単位ごと）。
+aggregation:
+  prepare: "python3 tools/sim2real/prepare_scenario_inputs.py t2 --phases <RUN_DIR>/phases.json --out-dir <作業ディレクトリ>/t2"
+  run: "python3 tools/sim2real/eval_localization.py --unit <判定単位> --config <推定構成> --estimate <推定 CSV> --truth <RUN_DIR>/truth.csv --stops <作業ディレクトリ>/t2/stops.csv --segments <作業ディレクトリ>/t2/segments.csv --out <出力ディレクトリ>"

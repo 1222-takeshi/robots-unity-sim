@@ -1,0 +1,67 @@
+# 範囲外の指令: 各関節に上限 +0.2 rad、下限 -0.2 rad を送る（raw: true で送る側の制限を外し、受ける側の制限を確かめる）
+# wrist_roll と gripper は左右非対称なので、両側を送る
+criteria_profile: limits
+hold_s: 3.0
+steps:
+  - name: zero
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_pan_over_upper
+    raw: true
+    positions: {shoulder_pan: 2.11986, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_pan_back_from_upper
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_pan_under_lower
+    raw: true
+    positions: {shoulder_pan: -2.11986, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_pan_back_from_lower
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_lift_over_upper
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 1.94533, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_lift_back_from_upper
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_lift_under_lower
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: -1.94533, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: shoulder_lift_back_from_lower
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: elbow_flex_over_upper
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 1.89000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: elbow_flex_back_from_upper
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: elbow_flex_under_lower
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: -1.89000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: elbow_flex_back_from_lower
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: wrist_flex_over_upper
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 1.85806, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: wrist_flex_back_from_upper
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: wrist_flex_under_lower
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: -1.85806, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: wrist_flex_back_from_lower
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: wrist_roll_over_upper
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 3.04121, gripper: 0.00000}
+  - name: wrist_roll_back_from_upper
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: wrist_roll_under_lower
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: -2.94385, gripper: 0.00000}
+  - name: wrist_roll_back_from_lower
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: gripper_over_upper
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 1.94533}
+  - name: gripper_back_from_upper
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: gripper_under_lower
+    raw: true
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: -0.37453}
+  - name: gripper_back_from_lower
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}

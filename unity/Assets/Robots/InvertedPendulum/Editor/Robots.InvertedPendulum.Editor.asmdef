@@ -1,0 +1,1 @@
+{"allowUnsafeCode":false,"autoReferenced":false,"defineConstraints":[],"excludePlatforms":[],"includePlatforms":["Editor"],"name":"Robots.InvertedPendulum.Editor","noEngineReferences":false,"overrideReferences":false,"precompiledReferences":[],"references":["Robots.InvertedPendulum.Runtime"],"rootNamespace":"Robots.InvertedPendulum.Editor","versionDefines":[]}

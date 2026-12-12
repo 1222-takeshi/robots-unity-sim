@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  quadruped (mini-quadruped geometry) URDF. Hand-written for this repository.
+
+  Geometry provenance (primary sources in the mini-quadruped repository):
+    - Link lengths L1 = 0.050 m, L2 = 0.060 m: software/leg_ik.hpp (FIXED)
+    - Hip pitch axis positions x = +/-0.045 m, y = +/-0.036 m:
+      docs/FRAME_DESIGN.md (design targets)
+    - Hip axis height z = -0.050 m and the base frame (x forward, y left,
+      z up, origin at the top deck centre): cad/assembly_check.py
+    - Deck size 0.116 x 0.078 m, deck stack 0.034 m (3 + 28 + 3):
+      docs/FRAME_DESIGN.md / cad/make_parts.py
+
+  Leg template: every leg is the same block (hip_pitch revolute joint ->
+  upper_link -> knee revolute joint -> lower_link -> fixed foot joint ->
+  foot_link), expanded by placement only:
+    - hip origin = (sx * 0.045, sy * 0.036, -0.050)
+    - link visuals are offset outboard by sy * 0.010 (link plane offset in
+      cad/assembly_check.py: LINK_Y_OFF = 10 mm outboard from the shaft plane)
+  Joint angle convention: q_hip_pitch = -a1, q_knee = -a2, where (a1, a2)
+  are the leg_ik.hpp angles (a1 from straight-down, forward +; a2 relative,
+  elbow_sign = +1 = knee backward). This matches the rotation direction
+  used to place the CAD parts in cad/assembly_check.py (rotate by -a1
+  about +y). Per-leg direction/offset calibration for the real machine is
+  NOT part of this file (see README.md).
+-->
+<robot name="quadruped">
+
+  <material name="printed">
+    <color rgba="0.85 0.85 0.88 1.0"/>
+  </material>
+  <material name="deck">
+    <color rgba="0.25 0.25 0.28 1.0"/>
+  </material>
+
+  <!-- Body: deck stack (top deck centre = base_link origin). -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 -0.017" rpy="0 0 0"/>
+      <mass value="0.200"/>
+      <inertia ixx="0.00012067" ixy="0" ixz="0" iyy="0.00024353" iyz="0" izz="0.00032567"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.017" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.116 0.078 0.034"/>
+      </geometry>
+      <material name="deck"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.017" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.116 0.078 0.034"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- IMU frame. Mount position is provisional (base_link origin):
+       docs/POSTURE.md records the exact position when the IMU is mounted. -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Leg fl: hip at (0.045, 0.036, -0.050), link plane offset 0.01 in y -->
+  <joint name="fl_hip_pitch" type="revolute">
+    <parent link="base_link"/>
+    <child link="fl_upper_link"/>
+    <origin xyz="0.045 0.036 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="fl_upper_link">
+    <inertial>
+      <origin xyz="0 0.01 -0.025" rpy="0 0 0"/>
+      <mass value="0.028"/>
+      <inertia ixx="0.00001022" ixy="0" ixz="0" iyy="0.00001076" iyz="0" izz="0.00000066"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_knee" type="revolute">
+    <parent link="fl_upper_link"/>
+    <child link="fl_lower_link"/>
+    <origin xyz="0 0 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="0" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="fl_lower_link">
+    <inertial>
+      <origin xyz="0 0.01 -0.033" rpy="0 0 0"/>
+      <mass value="0.010"/>
+      <inertia ixx="0.00000562" ixy="0" ixz="0" iyy="0.00000577" iyz="0" izz="0.00000018"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.01 -0.066" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.014 0.004"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_foot" type="fixed">
+    <parent link="fl_lower_link"/>
+    <child link="fl_foot_link"/>
+    <origin xyz="0 0 -0.060" rpy="0 0 0"/>
+  </joint>
+  <link name="fl_foot_link"/>
+
+  <!-- Leg fr: hip at (0.045, -0.036, -0.050), link plane offset -0.01 in y -->
+  <joint name="fr_hip_pitch" type="revolute">
+    <parent link="base_link"/>
+    <child link="fr_upper_link"/>
+    <origin xyz="0.045 -0.036 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="fr_upper_link">
+    <inertial>
+      <origin xyz="0 -0.01 -0.025" rpy="0 0 0"/>
+      <mass value="0.028"/>
+      <inertia ixx="0.00001022" ixy="0" ixz="0" iyy="0.00001076" iyz="0" izz="0.00000066"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_knee" type="revolute">
+    <parent link="fr_upper_link"/>
+    <child link="fr_lower_link"/>
+    <origin xyz="0 0 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="0" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="fr_lower_link">
+    <inertial>
+      <origin xyz="0 -0.01 -0.033" rpy="0 0 0"/>
+      <mass value="0.010"/>
+      <inertia ixx="0.00000562" ixy="0" ixz="0" iyy="0.00000577" iyz="0" izz="0.00000018"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.01 -0.066" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.014 0.004"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_foot" type="fixed">
+    <parent link="fr_lower_link"/>
+    <child link="fr_foot_link"/>
+    <origin xyz="0 0 -0.060" rpy="0 0 0"/>
+  </joint>
+  <link name="fr_foot_link"/>
+
+  <!-- Leg rl: hip at (-0.045, 0.036, -0.050), link plane offset 0.01 in y -->
+  <joint name="rl_hip_pitch" type="revolute">
+    <parent link="base_link"/>
+    <child link="rl_upper_link"/>
+    <origin xyz="-0.045 0.036 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="rl_upper_link">
+    <inertial>
+      <origin xyz="0 0.01 -0.025" rpy="0 0 0"/>
+      <mass value="0.028"/>
+      <inertia ixx="0.00001022" ixy="0" ixz="0" iyy="0.00001076" iyz="0" izz="0.00000066"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_knee" type="revolute">
+    <parent link="rl_upper_link"/>
+    <child link="rl_lower_link"/>
+    <origin xyz="0 0 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="0" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="rl_lower_link">
+    <inertial>
+      <origin xyz="0 0.01 -0.033" rpy="0 0 0"/>
+      <mass value="0.010"/>
+      <inertia ixx="0.00000562" ixy="0" ixz="0" iyy="0.00000577" iyz="0" izz="0.00000018"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.01 -0.066" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.014 0.004"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_foot" type="fixed">
+    <parent link="rl_lower_link"/>
+    <child link="rl_foot_link"/>
+    <origin xyz="0 0 -0.060" rpy="0 0 0"/>
+  </joint>
+  <link name="rl_foot_link"/>
+
+  <!-- Leg rr: hip at (-0.045, -0.036, -0.050), link plane offset -0.01 in y -->
+  <joint name="rr_hip_pitch" type="revolute">
+    <parent link="base_link"/>
+    <child link="rr_upper_link"/>
+    <origin xyz="-0.045 -0.036 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="rr_upper_link">
+    <inertial>
+      <origin xyz="0 -0.01 -0.025" rpy="0 0 0"/>
+      <mass value="0.028"/>
+      <inertia ixx="0.00001022" ixy="0" ixz="0" iyy="0.00001076" iyz="0" izz="0.00000066"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.01 -0.025" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.016 0.005 0.066"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_knee" type="revolute">
+    <parent link="rr_upper_link"/>
+    <child link="rr_lower_link"/>
+    <origin xyz="0 0 -0.050" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1416" upper="0" effort="0.18" velocity="8.7"/>
+  </joint>
+  <link name="rr_lower_link">
+    <inertial>
+      <origin xyz="0 -0.01 -0.033" rpy="0 0 0"/>
+      <mass value="0.010"/>
+      <inertia ixx="0.00000562" ixy="0" ixz="0" iyy="0.00000577" iyz="0" izz="0.00000018"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.01 -0.066" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.014 0.004"/>
+      </geometry>
+      <material name="printed"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.01 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.014 0.005 0.082"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_foot" type="fixed">
+    <parent link="rr_lower_link"/>
+    <child link="rr_foot_link"/>
+    <origin xyz="0 0 -0.060" rpy="0 0 0"/>
+  </joint>
+  <link name="rr_foot_link"/>
+
+</robot>

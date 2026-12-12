@@ -1,0 +1,13 @@
+source_repo: 1222-takeshi/inverted_pendulum
+source_url: git@github.com:1222-takeshi/inverted_pendulum.git
+source_commit: 4acc66875a77be72fc522400ce0059db844db20a
+source_xacro: src/balance_bot_description/urdf/balance_bot.urdf.xacro
+source_xacro_sha256: 9b4404e47da237caf1ced0ae53dd76ffa90317b58844615cb76205a13fd4a9f9
+xacro_args: (defaults)
+xacro_version: 2.1.1-1jammy.20261027.195606
+ros_image: ros:humble@sha256:afb40d6be65331c20a114d4e229a7ef099fed1b17bf6370daee193514b32aa16
+ros_image_platform: linux/arm64
+# ros_image_id は ros_image_platform（Mac では linux/arm64）で pull したイメージの値。amd64 では別の値になる（--check では照合しない）
+ros_image_id: sha256:eeed06ccec4addc8a0b2d939301bf39cf93ae57b2094c9c438a4590d767310ea
+urdf_sha256: 8d85a86fab2dacb2a96955ab4cacf801412c0a5f5616c051cc57fcb20f6b1048
+stl_source: cad/envelopes @ source_commit (copied as-is, mm units)

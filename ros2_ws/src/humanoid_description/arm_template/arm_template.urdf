@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Arm template URDF (H-5). Hand-written for this repository.
+
+  This file defines ONE arm as an independent template: a link chain plus
+  joint definitions that a host robot references without the definition
+  itself depending on the host. The arm is the intersection with the arm
+  category (base design §6.2, supplement §5): whether the arm ends up as
+  a subordinate of the arm category or stays on the humanoid side is an
+  open decision (base design §8 item 8). This template is therefore kept
+  self-contained in this folder (URDF + drive profile fragment +
+  calibration template) so that, once the decision is made, only the
+  folder's placement moves and the definitions inside do not change.
+
+  Connection point: the frame of `arm_base_link`. The host places this
+  frame on one of its own links with a fixed transform; the first joint
+  (shoulder_pitch) is defined relative to it. In the humanoid (H-1), the
+  template is instantiated twice: joint and link names take the prefix
+  `left_` / `right_`, and arm_base_link's frame coincides with the
+  shoulder_pitch joint origin on torso_link, (0, +/-0.20, +0.34) with
+  rpy 0 in the torso frame. test/test_arm_template.py keeps the template
+  and the humanoid instantiation in agreement.
+
+  Joint contract: follows the SO-101 form (base design §6.2). Joint
+  names are the bare joint names (shoulder_pitch, shoulder_roll,
+  shoulder_yaw, elbow_pitch, wrist_pitch, wrist_roll); the same names are
+  used in the drive profile fragment (arm_profile_template.yaml) and in
+  the paired calibration template (arm_calibration_template.yaml), with
+  the host's prefix added on instantiation (parameter_profiles.md §4:
+  the same joint name in URDF / profile / calibration). Drive keys and
+  calibration items are exactly SO-101's (drive: stiffness, damping,
+  force_limit_nm, joint_friction, angular_damping, sign; calibration:
+  name, id, offset_ticks, direction, min_rad, max_rad).
+
+  Values: design values, identical to the arm skeleton of
+  humanoid_description's humanoid.urdf (H-1), which is their source.
+  There is no humanoid real-machine project yet, so nothing here is a
+  measured value. Per-unit direction / offset / min-max calibration is
+  NOT part of this file; it lives in the paired calibration file
+  (parameter_profiles.md §6.3), whose placement this folder defines.
+
+  Geometry (zero posture, arm hanging straight down from the shoulder
+  point): upper arm 0.26 m (shoulder point -> elbow axis), forearm
+  0.24 m (elbow axis -> wrist pitch axis). The tip is hand_link; an end
+  effector (gripper) is H3-stage work attached beyond hand_link and is
+  not part of this template yet.
+
+  Joint angle conventions (right-hand rule about each joint's axis),
+  same as humanoid.urdf: pitch joints have axis +y and positive pitch
+  moves the tip backward (-x); elbow_pitch flexion is negative
+  (limit [-2.3, 0]); roll joints have axis +x, yaw joints axis +z.
+  Limit effort / velocity are nominal model envelopes (design values),
+  not operating limits.
+-->
+<robot name="arm_template">
+
+  <material name="body">
+    <color rgba="0.25 0.25 0.28 1.0"/>
+  </material>
+  <material name="limb">
+    <color rgba="0.85 0.85 0.88 1.0"/>
+  </material>
+
+  <!-- Mount frame (the connection point). The host attaches this frame
+       to one of its links with a fixed transform. It carries no
+       geometry or mass of its own. -->
+  <link name="arm_base_link"/>
+
+  <!-- Chain: shoulder_pitch (y) -> shoulder_roll (x) -> shoulder_yaw
+       (z), all three axes intersecting at the shoulder point (the
+       arm_base_link origin); upper arm 0.26 m; elbow_pitch (y);
+       forearm 0.24 m; wrist_pitch (y) -> wrist_roll (z); hand link. -->
+  <joint name="shoulder_pitch" type="revolute">
+    <parent link="arm_base_link"/>
+    <child link="shoulder_pitch_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.8" upper="1.4" effort="12" velocity="4.0"/>
+  </joint>
+  <link name="shoulder_pitch_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.000245" ixy="0" ixz="0" iyy="0.000245" iyz="0" izz="0.000245"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.07 0.07"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.07 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="shoulder_roll" type="revolute">
+    <parent link="shoulder_pitch_link"/>
+    <child link="shoulder_roll_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.5" upper="1.5" effort="12" velocity="4.0"/>
+  </joint>
+  <link name="shoulder_roll_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.000245" ixy="0" ixz="0" iyy="0.000245" iyz="0" izz="0.000245"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.07 0.07"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.07 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="shoulder_yaw" type="revolute">
+    <parent link="shoulder_roll_link"/>
+    <child link="upper_arm_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.6" upper="1.6" effort="8" velocity="4.0"/>
+  </joint>
+  <link name="upper_arm_link">
+    <inertial>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <mass value="1.3"/>
+      <inertia ixx="0.009371" ixy="0" ixz="0" iyy="0.009371" iyz="0" izz="0.001755"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.09 0.09 0.28"/>
+      </geometry>
+      <material name="limb"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.09 0.09 0.28"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="elbow_pitch" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child link="forearm_link"/>
+    <origin xyz="0 0 -0.26" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.3" upper="0" effort="10" velocity="4.0"/>
+  </joint>
+  <link name="forearm_link">
+    <inertial>
+      <origin xyz="0 0 -0.12" rpy="0 0 0"/>
+      <mass value="0.9"/>
+      <inertia ixx="0.005550" ixy="0" ixz="0" iyy="0.005550" iyz="0" izz="0.000960"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.12" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.08 0.26"/>
+      </geometry>
+      <material name="limb"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.12" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.08 0.26"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wrist_pitch" type="revolute">
+    <parent link="forearm_link"/>
+    <child link="wrist_pitch_link"/>
+    <origin xyz="0 0 -0.24" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.2" upper="1.2" effort="4" velocity="5.0"/>
+  </joint>
+  <link name="wrist_pitch_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.000102" ixy="0" ixz="0" iyy="0.000102" iyz="0" izz="0.000120"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.06 0.05"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.06 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wrist_roll" type="revolute">
+    <parent link="wrist_pitch_link"/>
+    <child link="hand_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.6" upper="1.6" effort="3" velocity="5.0"/>
+  </joint>
+  <link name="hand_link">
+    <inertial>
+      <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+      <mass value="0.35"/>
+      <inertia ixx="0.000540" ixy="0" ixz="0" iyy="0.000379" iyz="0" izz="0.000213"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.03 0.08 0.11"/>
+      </geometry>
+      <material name="limb"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.05" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.03 0.08 0.11"/>
+      </geometry>
+    </collision>
+  </link>
+
+</robot>

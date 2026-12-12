@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb6d4c2d821a84ef1a877284815f365d, type: 3}
+  m_Name: SO101DriveConfig
+  m_EditorClassIdentifier: 
+  applyOnStart: 1
+  driveType: 0
+  solverIterations: 0
+  solverVelocityIterations: 0
+  joints:
+  - jointName: shoulder_pan
+    childLink: shoulder_link
+    stiffness: 10000
+    damping: 400
+    forceLimit: 10
+    jointFriction: 0.05
+    angularDamping: 0.05
+    sign: 1
+  - jointName: shoulder_lift
+    childLink: upper_arm_link
+    stiffness: 40000
+    damping: 400
+    forceLimit: 10
+    jointFriction: 0.05
+    angularDamping: 0.05
+    sign: 1
+  - jointName: elbow_flex
+    childLink: lower_arm_link
+    stiffness: 10000
+    damping: 100
+    forceLimit: 10
+    jointFriction: 0.05
+    angularDamping: 0.05
+    sign: 1
+  - jointName: wrist_flex
+    childLink: wrist_link
+    stiffness: 10000
+    damping: 100
+    forceLimit: 10
+    jointFriction: 0.05
+    angularDamping: 0.05
+    sign: 1
+  - jointName: wrist_roll
+    childLink: gripper_link
+    stiffness: 10000
+    damping: 100
+    forceLimit: 10
+    jointFriction: 0.05
+    angularDamping: 0.05
+    sign: 1
+  - jointName: gripper
+    childLink: moving_jaw_so101_v1_link
+    stiffness: 10000
+    damping: 100
+    forceLimit: 10
+    jointFriction: 0.05
+    angularDamping: 0.05
+    sign: 1

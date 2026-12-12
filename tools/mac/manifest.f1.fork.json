@@ -1,0 +1,8 @@
+{
+  "_comment": "分岐②: hijimasa のフォーク（docs/F1_README.md）。Endpoint も必ず docker/compose.fork.yaml（6c683a32eb0454435391aa341b7cca2f4f5ae280）にそろえる。URDF Importer は上流 v0.5.2 のまま",
+  "dependencies": {
+    "com.unity.robotics.ros-tcp-connector": "https://github.com/hijimasa/ROS-TCP-Connector.git?path=/com.unity.robotics.ros-tcp-connector#d85ed998cf7aaa8cf32b1a9e24097c04db9ff629",
+    "com.unity.robotics.visualizations": "https://github.com/hijimasa/ROS-TCP-Connector.git?path=/com.unity.robotics.visualizations#d85ed998cf7aaa8cf32b1a9e24097c04db9ff629",
+    "com.unity.robotics.urdf-importer": "https://github.com/Unity-Technologies/URDF-Importer.git?path=/com.unity.robotics.urdf-importer#v0.5.2"
+  }
+}

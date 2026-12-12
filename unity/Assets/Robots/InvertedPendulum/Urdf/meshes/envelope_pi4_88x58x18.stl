@@ -1,0 +1,86 @@
+solid envelope_pi4_88x58x18
+  facet normal 0 0 1
+    outer loop
+      vertex -44.0 -29.0 18.0
+      vertex 44.0 -29.0 18.0
+      vertex 44.0 29.0 18.0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -44.0 -29.0 18.0
+      vertex 44.0 29.0 18.0
+      vertex -44.0 29.0 18.0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -44.0 29.0 0.0
+      vertex 44.0 29.0 0.0
+      vertex 44.0 -29.0 0.0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -44.0 29.0 0.0
+      vertex 44.0 -29.0 0.0
+      vertex -44.0 -29.0 0.0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 44.0 -29.0 0.0
+      vertex 44.0 -29.0 18.0
+      vertex 44.0 29.0 18.0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 44.0 -29.0 0.0
+      vertex 44.0 29.0 18.0
+      vertex 44.0 29.0 0.0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -44.0 29.0 0.0
+      vertex -44.0 29.0 18.0
+      vertex -44.0 -29.0 18.0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -44.0 29.0 0.0
+      vertex -44.0 -29.0 18.0
+      vertex -44.0 -29.0 0.0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -44.0 29.0 0.0
+      vertex -44.0 29.0 18.0
+      vertex 44.0 29.0 18.0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -44.0 29.0 0.0
+      vertex 44.0 29.0 18.0
+      vertex 44.0 29.0 0.0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 44.0 -29.0 0.0
+      vertex 44.0 -29.0 18.0
+      vertex -44.0 -29.0 18.0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 44.0 -29.0 0.0
+      vertex -44.0 -29.0 18.0
+      vertex -44.0 -29.0 0.0
+    endloop
+  endfacet
+endsolid envelope_pi4_88x58x18

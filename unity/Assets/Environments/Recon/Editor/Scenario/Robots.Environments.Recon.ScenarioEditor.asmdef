@@ -1,0 +1,23 @@
+{
+    "allowUnsafeCode": false,
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "excludePlatforms": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "name": "Robots.Environments.Recon.ScenarioEditor",
+    "noEngineReferences": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "references": [
+        "GaussianSplatting",
+        "Robots.Environments.Recon.Runtime",
+        "Robots.DiffDrive.Runtime",
+        "Robots.DiffDrive.Vehicle",
+        "Robots.SimCommon",
+        "Unity.Robotics.ROSTCPConnector"
+    ],
+    "rootNamespace": "Robots.Environments.Recon.Editor",
+    "versionDefines": []
+}

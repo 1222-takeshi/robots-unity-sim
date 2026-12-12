@@ -1,0 +1,9 @@
+{
+  "name": "com.robots.sim-common",
+  "version": "0.1.0",
+  "displayName": "Robots Sim Common",
+  "description": "Robot-independent simulation services shared by all robots. F3a: /sim/reset (seq based request/done handshake over ROS topics).",
+  "unity": "6000.0",
+  "author": { "name": "Takeshi Miura", "email": "maintainer@example.com" },
+  "license": "MIT"
+}

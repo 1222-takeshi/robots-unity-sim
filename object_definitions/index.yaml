@@ -1,0 +1,9 @@
+schema_documents:
+  - schema_version: 1
+    path: docs/sim2real/object_definition_schema.md
+definitions:
+  - type_id: block_cube_40
+    schema_version: 1
+    definition_version: 1
+    normalized_text_sha256: 576b66a6df9caa1fdbb7ce7cda04ece97cab59c9069383ff0e30a46863c9a7c4
+    path: object_definitions/block_cube_40.yaml

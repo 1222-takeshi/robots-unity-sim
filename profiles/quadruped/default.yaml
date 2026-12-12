@@ -1,0 +1,148 @@
+# quadruped 型式既定プロファイル（docs/sim2real/parameter_profiles.md、
+# 設計メモ「4脚用・ヒューマノイド用シミュレーション土台の設計」（2026-12-04）§4.3）。
+# 幾何値は mini-quadruped リポジトリの一次情報が出典（各節に併記）。
+# 質量・サーボ特性・drive は未実測の仮値で、仮値であることと出典を各節に明記する。
+# 実測による置き換えは実機側の進行に従う。
+# 較正値（脚ごとの direction / offset、knee_offset、min・max と角度→パルス変換）は
+# 本ファイルに入れず、対の較正ファイル（quadruped_hardware/config/、Q-5 で用意）に
+# 分ける（SO-101 の §6.3 の原則どおり）。歩容パラメータ（stride 等）は個体差では
+# ないため入れない（parameter_profiles.md §3.3）。
+/**:
+  ros__parameters:
+    profile:
+      robot: quadruped
+      unit: default
+      schema_version: 1
+    body:
+      # 胴体＋搭載物の合計 [kg]。仮値：mini-quadruped docs/FRAME_DESIGN.md の
+      # 質量予算（全体 300〜360 g の見積もり、ASSUMED）に基づき、URDF
+      # （quadruped_description）の base_link 慣性値 0.200 kg と同値に置く。
+      mass_kg: 0.200
+      hip_positions:
+        # 股ピッチ軸の配置 [m]（mini-quadruped docs/FRAME_DESIGN.md の設計目標）
+        front_x_m: 0.045
+        rear_x_m: -0.045
+        left_y_m: 0.036
+        right_y_m: -0.036
+      # 中立姿勢の股高 [m]（mini-quadruped software/gait.hpp の hip_height = 95 mm）
+      neutral_hip_height_m: 0.095
+    legs:
+      fl:
+        geometry:
+          # mini-quadruped software/leg_ik.hpp（FIXED）
+          l1_m: 0.050
+          l2_m: 0.060
+          elbow_sign: 1
+        drive:
+          # Unity 側の関節駆動（SO-101 と同じキー名）。quadruped の Unity 資産は
+          # まだないため、stiffness / damping / joint_friction / angular_damping は
+          # SO-101 型式既定の名目値を出発点の仮値として流用する。force_limit_nm は
+          # MG90S のストールトルク 1.8 kg·cm（4.8 V、FRAME_DESIGN、ASSUMED）の
+          # 換算 0.18 N·m（URDF の limit effort と同値）。同定・調整は後続で行う。
+          hip_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          knee:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # 指令特性（rad の世界。SO-101 の servo 節と同じ置き方）。
+          # goal_speed [rad/s] は MG90S 級の公称速度 8.7 rad/s（URDF の velocity
+          # limit と同値、ASSUMED）。goal_acc [rad/s^2] は goal_speed へ 0.1 s で
+          # 到達する応答を仮定した仮値。どちらも実測・同定は後続で行う。
+          goal_speed: 8.7
+          goal_acc: 87.0
+      fr:
+        geometry:
+          # mini-quadruped software/leg_ik.hpp（FIXED）
+          l1_m: 0.050
+          l2_m: 0.060
+          elbow_sign: 1
+        drive:
+          # fl と同じ仮値（出典は fl のコメント参照）。
+          hip_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          knee:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # fl と同じ仮値（出典は fl のコメント参照）。
+          goal_speed: 8.7
+          goal_acc: 87.0
+      rl:
+        geometry:
+          # mini-quadruped software/leg_ik.hpp（FIXED）
+          l1_m: 0.050
+          l2_m: 0.060
+          elbow_sign: 1
+        drive:
+          # fl と同じ仮値（出典は fl のコメント参照）。
+          hip_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          knee:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # fl と同じ仮値（出典は fl のコメント参照）。
+          goal_speed: 8.7
+          goal_acc: 87.0
+      rr:
+        geometry:
+          # mini-quadruped software/leg_ik.hpp（FIXED）
+          l1_m: 0.050
+          l2_m: 0.060
+          elbow_sign: 1
+        drive:
+          # fl と同じ仮値（出典は fl のコメント参照）。
+          hip_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          knee:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 0.18
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # fl と同じ仮値（出典は fl のコメント参照）。
+          goal_speed: 8.7
+          goal_acc: 87.0
+    imu:
+      # 取り付け位置 [m]（base_link 原点からの forward / side / up）。
+      # 暫定で原点に置く（URDF の imu_link と同じ）。実機の取り付け位置は
+      # mini-quadruped docs/POSTURE.md で実測して記録する前提。
+      mount:
+        forward_m: 0.0
+        side_m: 0.0
+        up_m: 0.0

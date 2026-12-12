@@ -1,0 +1,24 @@
+center_to_render_origin:
+  render_scale: 1.000000
+  rotation_xyzw: [0.000000, 0.000000, 0.000000, 1.000000]
+  translation_m: [0.000000, 0.000000, 0.000000]
+colors:
+  blue: [0.080000, 0.390000, 0.980000]
+  green: [0.150000, 0.730000, 0.210000]
+  red: [0.910000, 0.120000, 0.100000]
+  yellow: [0.970000, 0.780000, 0.120000]
+definition_version: 1
+render_asset:
+  kind: primitive
+resolved:
+  rest_center_height_m:
+    reference_desk: 0.020000
+rest_center_height:
+  rule: support_surface_normal_distance
+rest_posture:
+  rotation_xyzw: [0.000000, 0.000000, 0.000000, 1.000000]
+schema_version: 1
+shape:
+  dimensions_m: [0.040000, 0.040000, 0.040000]
+  kind: box
+type_id: block_cube_40

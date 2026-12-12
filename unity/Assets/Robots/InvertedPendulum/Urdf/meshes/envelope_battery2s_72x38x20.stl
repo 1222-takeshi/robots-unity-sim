@@ -1,0 +1,86 @@
+solid envelope_battery2s_72x38x20
+  facet normal 0 0 1
+    outer loop
+      vertex -36.0 -19.0 20.0
+      vertex 36.0 -19.0 20.0
+      vertex 36.0 19.0 20.0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -36.0 -19.0 20.0
+      vertex 36.0 19.0 20.0
+      vertex -36.0 19.0 20.0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -36.0 19.0 0.0
+      vertex 36.0 19.0 0.0
+      vertex 36.0 -19.0 0.0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -36.0 19.0 0.0
+      vertex 36.0 -19.0 0.0
+      vertex -36.0 -19.0 0.0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 36.0 -19.0 0.0
+      vertex 36.0 -19.0 20.0
+      vertex 36.0 19.0 20.0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 36.0 -19.0 0.0
+      vertex 36.0 19.0 20.0
+      vertex 36.0 19.0 0.0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -36.0 19.0 0.0
+      vertex -36.0 19.0 20.0
+      vertex -36.0 -19.0 20.0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -36.0 19.0 0.0
+      vertex -36.0 -19.0 20.0
+      vertex -36.0 -19.0 0.0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -36.0 19.0 0.0
+      vertex -36.0 19.0 20.0
+      vertex 36.0 19.0 20.0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -36.0 19.0 0.0
+      vertex 36.0 19.0 20.0
+      vertex 36.0 19.0 0.0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 36.0 -19.0 0.0
+      vertex 36.0 -19.0 20.0
+      vertex -36.0 -19.0 20.0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 36.0 -19.0 0.0
+      vertex -36.0 -19.0 20.0
+      vertex -36.0 -19.0 0.0
+    endloop
+  endfacet
+endsolid envelope_battery2s_72x38x20

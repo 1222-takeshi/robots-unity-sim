@@ -1,0 +1,86 @@
+solid chassis_plate_140x110x6
+  facet normal 0 0 1
+    outer loop
+      vertex -70.0 -55.0 6.0
+      vertex 70.0 -55.0 6.0
+      vertex 70.0 55.0 6.0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -70.0 -55.0 6.0
+      vertex 70.0 55.0 6.0
+      vertex -70.0 55.0 6.0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -70.0 55.0 0.0
+      vertex 70.0 55.0 0.0
+      vertex 70.0 -55.0 0.0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -70.0 55.0 0.0
+      vertex 70.0 -55.0 0.0
+      vertex -70.0 -55.0 0.0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 70.0 -55.0 0.0
+      vertex 70.0 -55.0 6.0
+      vertex 70.0 55.0 6.0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 70.0 -55.0 0.0
+      vertex 70.0 55.0 6.0
+      vertex 70.0 55.0 0.0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -70.0 55.0 0.0
+      vertex -70.0 55.0 6.0
+      vertex -70.0 -55.0 6.0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -70.0 55.0 0.0
+      vertex -70.0 -55.0 6.0
+      vertex -70.0 -55.0 0.0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -70.0 55.0 0.0
+      vertex -70.0 55.0 6.0
+      vertex 70.0 55.0 6.0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -70.0 55.0 0.0
+      vertex 70.0 55.0 6.0
+      vertex 70.0 55.0 0.0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 70.0 -55.0 0.0
+      vertex 70.0 -55.0 6.0
+      vertex -70.0 -55.0 6.0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 70.0 -55.0 0.0
+      vertex -70.0 -55.0 6.0
+      vertex -70.0 -55.0 0.0
+    endloop
+  endfacet
+endsolid chassis_plate_140x110x6

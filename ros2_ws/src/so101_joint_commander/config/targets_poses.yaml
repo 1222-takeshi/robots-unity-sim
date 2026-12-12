@@ -1,0 +1,14 @@
+# 6 関節同時の姿勢（5 姿勢、各 3 s）。値は可動範囲の内側で決めた仮の姿勢。見た目の確認で調整してよい
+criteria_profile: pose
+hold_s: 3.0
+steps:
+  - name: home
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: reach_forward
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.80000, elbow_flex: -0.80000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: look_up
+    positions: {shoulder_pan: 0.00000, shoulder_lift: -0.50000, elbow_flex: 0.60000, wrist_flex: -1.00000, wrist_roll: 0.00000, gripper: 0.00000}
+  - name: side
+    positions: {shoulder_pan: 1.20000, shoulder_lift: 0.30000, elbow_flex: -0.40000, wrist_flex: 0.00000, wrist_roll: 1.00000, gripper: 0.00000}
+  - name: gripper_open
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 1.50000}

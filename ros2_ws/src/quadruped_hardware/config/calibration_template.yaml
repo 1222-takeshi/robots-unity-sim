@@ -1,0 +1,27 @@
+# 4脚（mini-quadruped）の較正
+#
+# チャンネルの割当だけは実機ファームウェアの実績（脚順 FL/FR/RL/RR、股 0/2/4/6、膝 1/3/5/7）。
+# それ以外はいまの値は仮: direction はすべて +1、offset_deg は 0、範囲は URDF の limit そのまま。
+# 実機の組み立て（ホーンの噛み合わせ）で 0 姿勢と回転方向が関節ごとに違うため、このままでは実機は動かさない。
+# offset_deg と direction を決め、範囲を機械的な範囲の内側に絞ってから calibrated: true にする
+# （false の間、transport:=real は起動を拒否する。mock は使える）。
+#
+# 変換: servo_deg = servo_center_deg + direction * degrees(rad) + offset_deg
+# pulse_us = pulse_min_us + (pulse_max_us - pulse_min_us) * servo_deg / 180
+# counts = pulse_us を 12 bit カウントへ（50 Hz の周期 20000 µs に対する割合）
+# 膝には共通の knee_offset_deg（実機ファームウェアの KNEE_OFFSET = -25°）を読み込み時に加える。
+calibrated: false
+servo_center_deg: 90.0
+pulse_min_us: 500.0
+pulse_max_us: 2500.0
+pwm_freq_hz: 50.0
+knee_offset_deg: -25.0
+joints:
+- {name: fl_hip_pitch, channel: 0, direction: 1, offset_deg: 0.0, min_rad: -1.5708, max_rad: 1.5708}
+- {name: fl_knee, channel: 1, direction: 1, offset_deg: 0.0, min_rad: -3.1416, max_rad: 0.0}
+- {name: fr_hip_pitch, channel: 2, direction: 1, offset_deg: 0.0, min_rad: -1.5708, max_rad: 1.5708}
+- {name: fr_knee, channel: 3, direction: 1, offset_deg: 0.0, min_rad: -3.1416, max_rad: 0.0}
+- {name: rl_hip_pitch, channel: 4, direction: 1, offset_deg: 0.0, min_rad: -1.5708, max_rad: 1.5708}
+- {name: rl_knee, channel: 5, direction: 1, offset_deg: 0.0, min_rad: -3.1416, max_rad: 0.0}
+- {name: rr_hip_pitch, channel: 6, direction: 1, offset_deg: 0.0, min_rad: -1.5708, max_rad: 1.5708}
+- {name: rr_knee, channel: 7, direction: 1, offset_deg: 0.0, min_rad: -3.1416, max_rad: 0.0}

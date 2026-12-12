@@ -1,0 +1,20 @@
+{
+    "allowUnsafeCode": false,
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "excludePlatforms": [],
+    "includePlatforms": [],
+    "name": "Robots.DiffDrive.Runtime",
+    "noEngineReferences": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "references": [
+        "Robots.DiffDrive.Vehicle",
+        "Robots.SimCommon",
+        "Unity.Robotics.ROSTCPConnector",
+        "Unity.Robotics.ROSTCPConnector.Messages",
+        "Unity.Robotics.ROSTCPConnector.MessageGeneration"
+    ],
+    "rootNamespace": "Robots.DiffDrive",
+    "versionDefines": []
+}

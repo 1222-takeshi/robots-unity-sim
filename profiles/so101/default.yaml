@@ -1,0 +1,66 @@
+# SO-101 型式既定プロファイル（docs/sim2real/parameter_profiles.md §6）。
+# 値は現在の正そのもの：drive は Unity の SO101DriveConfig.asset、servo は
+# so101_hardware/sts3215.py のコード内定数。個体差は個体プロファイル側で上書きする。
+# 較正 YAML（ros2_ws/src/so101_hardware/config/、ticks の世界）とは対で管理し、
+# こちらは rad / SI の世界の量だけを持つ（設計 §6.3）。型式既定の対は
+# config/calibration_template.yaml。
+/**:
+  ros__parameters:
+    profile:
+      robot: so101
+      unit: default
+      schema_version: 1
+    joints:
+      shoulder_pan:
+        drive:
+          stiffness: 10000.0
+          damping: 400.0
+          force_limit_nm: 10.0
+          joint_friction: 0.05
+          angular_damping: 0.05
+          sign: 1
+      shoulder_lift:
+        drive:
+          stiffness: 40000.0
+          damping: 400.0
+          force_limit_nm: 10.0
+          joint_friction: 0.05
+          angular_damping: 0.05
+          sign: 1
+      elbow_flex:
+        drive:
+          stiffness: 10000.0
+          damping: 100.0
+          force_limit_nm: 10.0
+          joint_friction: 0.05
+          angular_damping: 0.05
+          sign: 1
+      wrist_flex:
+        drive:
+          stiffness: 10000.0
+          damping: 100.0
+          force_limit_nm: 10.0
+          joint_friction: 0.05
+          angular_damping: 0.05
+          sign: 1
+      wrist_roll:
+        drive:
+          stiffness: 10000.0
+          damping: 100.0
+          force_limit_nm: 10.0
+          joint_friction: 0.05
+          angular_damping: 0.05
+          sign: 1
+      gripper:
+        drive:
+          stiffness: 10000.0
+          damping: 100.0
+          force_limit_nm: 10.0
+          joint_friction: 0.05
+          angular_damping: 0.05
+          sign: 1
+    servo:
+      # sts3215.py のコンストラクタ既定（goal_speed [steps/s] / goal_acc [100 steps/s^2]）。
+      # 0 はサーボの最大（上限なし）を意味するので、使うときは明示すること（sts3215.py の注意と同じ）。
+      goal_speed: 1000
+      goal_acc: 50

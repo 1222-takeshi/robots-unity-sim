@@ -1,0 +1,22 @@
+{
+    "allowUnsafeCode": false,
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "excludePlatforms": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "name": "Robots.DiffDrive.Editor",
+    "noEngineReferences": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "references": [
+        "Robots.DiffDrive.Runtime",
+        "Robots.DiffDrive.Vehicle",
+        "Robots.DiffDrive.Room",
+        "Robots.SimCommon",
+        "Unity.Robotics.ROSTCPConnector"
+    ],
+    "rootNamespace": "Robots.DiffDrive.Editor",
+    "versionDefines": []
+}

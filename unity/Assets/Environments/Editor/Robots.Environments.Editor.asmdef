@@ -1,0 +1,1 @@
+{"allowUnsafeCode":false,"autoReferenced":false,"defineConstraints":[],"excludePlatforms":[],"includePlatforms":["Editor"],"name":"Robots.Environments.Editor","noEngineReferences":false,"overrideReferences":false,"precompiledReferences":[],"references":["Robots.DiffDrive.Room"],"rootNamespace":"Robots.Environments.Editor","versionDefines":[]}

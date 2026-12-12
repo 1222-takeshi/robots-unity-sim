@@ -1,0 +1,6 @@
+# 静止保持: ゼロ姿勢を 10 s。指令から 2 s 後〜終わりの全区間で、誤差の最大と振幅を判定する
+criteria_profile: hold
+steps:
+  - name: hold_zero
+    hold_s: 10.0
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}

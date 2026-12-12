@@ -1,0 +1,1 @@
+{"allowUnsafeCode":false,"autoReferenced":false,"defineConstraints":[],"excludePlatforms":[],"includePlatforms":["Editor"],"name":"Robots.WheelDuck.Editor","noEngineReferences":false,"overrideReferences":false,"precompiledReferences":[],"references":["Robots.WheelDuck.Runtime"],"rootNamespace":"Robots.WheelDuck.Editor","versionDefines":[]}

@@ -1,0 +1,16 @@
+{
+    "allowUnsafeCode": false,
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "excludePlatforms": [],
+    "includePlatforms": [],
+    "name": "Robots.Environments.Recon.Runtime",
+    "noEngineReferences": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "references": [
+        "GaussianSplatting"
+    ],
+    "rootNamespace": "Robots.Environments.Recon",
+    "versionDefines": []
+}

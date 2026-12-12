@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>quadruped_gait</name>
+  <version>0.1.0</version>
+  <description>Quadruped gait generation and posture estimation: a ROS 2 port of the mini-quadruped reference implementation (software/gait.hpp, posture.hpp, leg_ik.hpp). The gait node turns /cmd_vel into /joint_commands; the posture node estimates pitch/roll from /imu. Gait parameters come from a replaceable source (built-in reference values, a YAML file, or ROS parameters).</description>
+  <maintainer email="maintainer@example.com">Takeshi Miura</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

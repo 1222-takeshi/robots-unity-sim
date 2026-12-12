@@ -1,0 +1,1 @@
+{"allowUnsafeCode":false,"autoReferenced":false,"defineConstraints":[],"excludePlatforms":[],"includePlatforms":["Editor"],"name":"Robots.DiffDrive.Vehicle.Editor","noEngineReferences":false,"overrideReferences":false,"precompiledReferences":[],"references":["Robots.DiffDrive.Vehicle"],"rootNamespace":"Robots.DiffDrive.Vehicle.Editor","versionDefines":[]}

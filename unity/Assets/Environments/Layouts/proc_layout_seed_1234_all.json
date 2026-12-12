@@ -1,0 +1,115 @@
+{
+  "seed": 1234,
+  "config": {
+    "pool": "all",
+    "areaHalfExtent": 1.6000,
+    "wallLimit": 1.9500,
+    "minGap": 0.1500,
+    "maxAttempts": 100,
+    "keepOutRadius": 0.5000,
+    "counts": [
+      { "id": "Sofa_01", "min": 0, "max": 1 },
+      { "id": "ArmChair_01", "min": 0, "max": 2 },
+      { "id": "CoffeeTable_01", "min": 0, "max": 1 },
+      { "id": "Ottoman_01", "min": 0, "max": 2 },
+      { "id": "dining_chair_02", "min": 0, "max": 2 },
+      { "id": "wooden_crate_01", "min": 0, "max": 2 },
+      { "id": "cardboard_box_01", "min": 1, "max": 4 },
+      { "id": "barrel_03", "min": 0, "max": 3 },
+      { "id": "metal_jerrycan", "min": 0, "max": 3 },
+      { "id": "metal_toolbox", "min": 0, "max": 3 }
+    ]
+  },
+  "assets": [
+    {
+      "id": "Sofa_01",
+      "requested": 0,
+      "footprintRadius": 0.8518,
+      "placed": [],
+      "unplaced": 0
+    },
+    {
+      "id": "ArmChair_01",
+      "requested": 2,
+      "footprintRadius": 0.5715,
+      "placed": [
+        { "position": [1.1258, 0.0000, 1.5671], "yawDeg": 180.0000, "wall": "+z", "halfExtents": [0.4242, 0.3829] },
+        { "position": [1.5671, 0.0000, -0.1083], "yawDeg": 270.0000, "wall": "+x", "halfExtents": [0.3829, 0.4242] }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "CoffeeTable_01",
+      "requested": 0,
+      "footprintRadius": 0.9108,
+      "placed": [],
+      "unplaced": 0
+    },
+    {
+      "id": "Ottoman_01",
+      "requested": 2,
+      "footprintRadius": 0.5404,
+      "placed": [
+        { "position": [-1.6394, 0.0000, 0.5704], "yawDeg": 90.0000, "wall": "-x", "halfExtents": [0.3106, 0.4423] },
+        { "position": [-1.6394, 0.0000, -1.2830], "yawDeg": 90.0000, "wall": "-x", "halfExtents": [0.3106, 0.4423] }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "dining_chair_02",
+      "requested": 1,
+      "footprintRadius": 0.3606,
+      "placed": [
+        { "position": [-1.6618, 0.0000, 1.4756], "yawDeg": 90.0000, "wall": "-x", "halfExtents": [0.2882, 0.2168] }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "wooden_crate_01",
+      "requested": 2,
+      "footprintRadius": 0.4605,
+      "placed": [
+        { "position": [-0.4595, 0.0000, -1.7455], "yawDeg": 0.0000, "wall": "-z", "halfExtents": [0.4126, 0.2045] },
+        { "position": [1.2847, 0.0000, -1.7455], "yawDeg": 0.0000, "wall": "-z", "halfExtents": [0.4126, 0.2045] }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "cardboard_box_01",
+      "requested": 4,
+      "footprintRadius": 0.3225,
+      "placed": [
+        { "position": [0.6428, 0.0000, -0.5814], "yawDeg": 279.1482 },
+        { "position": [-0.8483, 0.0000, -0.2991], "yawDeg": 164.0102 },
+        { "position": [0.4716, 0.0000, 0.7154], "yawDeg": 320.4942 },
+        { "position": [-0.1407, 0.0000, -0.9852], "yawDeg": 310.9819 }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "barrel_03",
+      "requested": 2,
+      "footprintRadius": 0.4499,
+      "placed": [
+        { "position": [-0.6466, 0.0000, 0.9140], "yawDeg": 249.0993 }
+      ],
+      "unplaced": 1
+    },
+    {
+      "id": "metal_jerrycan",
+      "requested": 2,
+      "footprintRadius": 0.1951,
+      "placed": [
+        { "position": [0.1233, 0.0000, 1.3194], "yawDeg": 355.2619 }
+      ],
+      "unplaced": 1
+    },
+    {
+      "id": "metal_toolbox",
+      "requested": 1,
+      "footprintRadius": 0.2477,
+      "placed": [],
+      "unplaced": 1
+    }
+  ]
+}

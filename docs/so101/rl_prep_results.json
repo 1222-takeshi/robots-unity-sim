@@ -1,0 +1,27 @@
+{
+  "environment": {
+    "platform": "Linux-5.15.49-linuxkit-aarch64-with-glibc2.39",
+    "machine": "aarch64",
+    "python": "3.12.3",
+    "numpy": "1.26.4"
+  },
+  "eval_targets": 100,
+  "max_steps_per_episode": 250,
+  "random": {
+    "success_rate": 0.03,
+    "successes": 3,
+    "episodes": 100,
+    "mean_steps": 248.44,
+    "repeat_success_rate": 0.03,
+    "reproducible": true
+  },
+  "jt": {
+    "success_rate": 0.74,
+    "successes": 74,
+    "episodes": 100,
+    "mean_steps": 164.18,
+    "repeat_success_rate": 0.74,
+    "reproducible": true
+  },
+  "speed_steps_per_s": 14806.448711397677
+}

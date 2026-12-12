@@ -1,0 +1,9 @@
+# mode 間の公開グラフの差の許可リスト（R-01。/rosout と /parameter_events を除いて 10 項目以内）。
+# pattern に一致する項目は、modes に挙げた mode のグラフからだけ外して比べる。理由のない項目は読み込みで拒否される。
+allow:
+  - pattern: /clock
+    modes: [sim, replay]
+    reason: Unity（sim）と bag player（replay）が時刻を出す。mock と real の時刻は壁時計で /clock を出さない（design.md 2 節）
+  - pattern: /reference/*
+    modes: [replay]
+    reason: replay は bag の過去の指令を /reference/ に退避する（design.md 7 節、R-08）

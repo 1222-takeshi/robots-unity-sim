@@ -1,0 +1,22 @@
+{
+    "name": "Robots.SO101.Editor",
+    "rootNamespace": "Robots.SO101.Editor",
+    "references": [
+        "Unity.Robotics.UrdfImporter"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": ["SO101_URDF_IMPORTER"],
+    "versionDefines": [
+        {
+            "name": "com.unity.robotics.urdf-importer",
+            "expression": "0.5.0",
+            "define": "SO101_URDF_IMPORTER"
+        }
+    ],
+    "noEngineReferences": false
+}

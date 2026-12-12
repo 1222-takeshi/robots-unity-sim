@@ -1,0 +1,15 @@
+# SO-101 フォロワーアームの較正【テンプレート。実機では必ず較正し直すこと】
+#
+# いまの値は仮: offset_ticks はすべて 2048（中央）、direction は +1、範囲は URDF の limit そのまま。
+# 実機の組み立て（ホーンの噛み合わせ）で 0 姿勢の ticks と回転方向が関節ごとに違うため、このままでは実機は動かさない。
+# docs/so101/real_hardware.md の手順で offset_ticks と direction を決め、範囲を機械的な範囲の内側に絞ってから
+# calibrated: true にする（false の間、transport:=serial は起動を拒否する。mock は使える）。
+baudrate: 1000000
+calibrated: false
+joints:
+  - {name: shoulder_pan,  id: 1, offset_ticks: 2048, direction: 1, min_rad: -1.91986,  max_rad: 1.91986}
+  - {name: shoulder_lift, id: 2, offset_ticks: 2048, direction: 1, min_rad: -1.74533,  max_rad: 1.74533}
+  - {name: elbow_flex,    id: 3, offset_ticks: 2048, direction: 1, min_rad: -1.69,     max_rad: 1.69}
+  - {name: wrist_flex,    id: 4, offset_ticks: 2048, direction: 1, min_rad: -1.65806,  max_rad: 1.65806}
+  - {name: wrist_roll,    id: 5, offset_ticks: 2048, direction: 1, min_rad: -2.74385,  max_rad: 2.84121}
+  - {name: gripper,       id: 6, offset_ticks: 2048, direction: 1, min_rad: -0.174533, max_rad: 1.74533}

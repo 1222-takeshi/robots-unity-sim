@@ -1,0 +1,78 @@
+# 腕テンプレートの駆動特性（ドライブ特性）の置き場【テンプレート】
+#
+# 位置づけ: 腕テンプレート（arm_template.urdf）に付随する駆動特性の定義。
+# 形式は SO-101 のプロファイル（profiles/so101/default.yaml）と同じ節の形で、
+# 帰属先のプロファイルの ros__parameters の下にそのまま置ける断片として持つ。
+#   joints.<関節名>.drive: stiffness / damping / force_limit_nm /
+#                           joint_friction / angular_damping / sign
+#   servo: goal_speed / goal_acc
+# 関節名はテンプレートの関節名そのもの（接頭辞なし）を使い、URDF・較正
+# テンプレートと同一の名前で揃える（parameter_profiles.md §4）。
+#
+# 帰属（アーム用カテゴリの下位か、ヒューマノイド側か）は設計上の判断事項
+# （土台設計 §8 の判断事項8）で未決定のため、本ファイルはプロファイルの
+# 解決系（humanoid_hardware の profile.py 等）には組み込まない。帰属が
+# 決まったら、この断片を帰属先のプロファイル節へ移す。
+# 現在のヒューマノイド側の写しは profiles/humanoid/default.yaml の
+# upper_body.arms.<left|right>（H-2 で配置）であり、値の一致は
+# humanoid_description の test/test_arm_template.py が保つ。
+#
+# 値は設計値（仮値）: stiffness / damping / joint_friction /
+# angular_damping は SO-101 型式既定の名目値を流用した H-2 の仮値、
+# force_limit_nm は URDF（arm_template.urdf）の limit effort と同値、
+# servo は H-2 の arms 節と同じ仮値（goal_speed は肩・肘の URDF velocity
+# 包絡 4.0 を代表値とした設計値、goal_acc はその仮定の仮値）。
+# 較正値（direction / offset / min・max）はここに入れず、対の較正
+# テンプレート（arm_calibration_template.yaml）側に分ける（§6.3 の原則）。
+joints:
+  shoulder_pitch:
+    drive:
+      stiffness: 10000.0
+      damping: 100.0
+      force_limit_nm: 12.0
+      joint_friction: 0.05
+      angular_damping: 0.05
+      sign: 1
+  shoulder_roll:
+    drive:
+      stiffness: 10000.0
+      damping: 100.0
+      force_limit_nm: 12.0
+      joint_friction: 0.05
+      angular_damping: 0.05
+      sign: 1
+  shoulder_yaw:
+    drive:
+      stiffness: 10000.0
+      damping: 100.0
+      force_limit_nm: 8.0
+      joint_friction: 0.05
+      angular_damping: 0.05
+      sign: 1
+  elbow_pitch:
+    drive:
+      stiffness: 10000.0
+      damping: 100.0
+      force_limit_nm: 10.0
+      joint_friction: 0.05
+      angular_damping: 0.05
+      sign: 1
+  wrist_pitch:
+    drive:
+      stiffness: 10000.0
+      damping: 100.0
+      force_limit_nm: 4.0
+      joint_friction: 0.05
+      angular_damping: 0.05
+      sign: 1
+  wrist_roll:
+    drive:
+      stiffness: 10000.0
+      damping: 100.0
+      force_limit_nm: 3.0
+      joint_friction: 0.05
+      angular_damping: 0.05
+      sign: 1
+servo:
+  goal_speed: 4.0
+  goal_acc: 40.0

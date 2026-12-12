@@ -1,0 +1,17 @@
+# 分岐②: hijimasa のフォークの Endpoint に替える（F1 の分岐②。docs/F1_README.md）
+# 必ず Unity 側の Connector も hijimasa/ROS-TCP-Connector d85ed998cf7aaa8cf32b1a9e24097c04db9ff629 にそろえること。
+# 使い方: docker compose -f docker/compose.yaml -f docker/compose.fork.yaml build && ... up -d
+x-fork-args: &fork-args
+  ENDPOINT_REPO: https://github.com/hijimasa/ROS-TCP-Endpoint.git
+  ENDPOINT_REF: 6c683a32eb0454435391aa341b7cca2f4f5ae280
+  ENDPOINT_EXPECT_COMMIT: 6c683a32eb0454435391aa341b7cca2f4f5ae280
+
+services:
+  ros-humble:
+    build:
+      args: *fork-args
+    image: robots-unity-sim/ros-humble:f1-fork
+  ros-jazzy:
+    build:
+      args: *fork-args
+    image: robots-unity-sim/ros-jazzy:f1-fork

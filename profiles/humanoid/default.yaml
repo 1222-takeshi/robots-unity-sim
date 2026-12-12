@@ -1,0 +1,352 @@
+# humanoid 型式既定プロファイル（docs/sim2real/parameter_profiles.md、
+# 設計メモ「4脚用・ヒューマノイド用シミュレーション土台の設計」（2026-12-04）§6、
+# 補足メモ「ヒューマノイド層の設計補足メモ」（2026-12-04）§3）。
+# 実機プロジェクトはまだないため、値はすべて設計値であり実測値ではない。
+# 幾何と質量配分の出典は H-1 の URDF（humanoid_description の
+# urdf/humanoid.urdf）で、補足 §3 のとおり質量は URDF の inertial を正とし、
+# 本ファイルはその写しとしてプロファイル側で差し替え可能な形に置く。
+# drive / servo は対象機が未定のため名目値の仮値で、各節にその旨を明記する。
+# 較正値（関節ごとの direction / offset / min・max）は本ファイルに入れず、
+# 対の較正ファイル側に分ける原則を維持する（土台設計 §4.3、SO-101 の §6.3）。
+# 個体プロファイルは実機の較正値が揃う段階のもので、本 Issue では作らない。
+/**:
+  ros__parameters:
+    profile:
+      robot: humanoid
+      unit: default
+      schema_version: 1
+    body:
+      # 骨盤（base_link）の質量 [kg]。URDF の base_link の inertial と同値（設計値）。
+      mass_kg: 4.0
+      hip_positions:
+        # 股関節点の配置 [m]（URDF の股関節ジョイント原点、base_link = 骨盤中心）
+        left_y_m: 0.095
+        right_y_m: -0.095
+        z_m: -0.020
+    legs:
+      left:
+        geometry:
+          # URDF の脚テンプレートの設計値
+          thigh_m: 0.28       # 股ピッチ軸 -> 膝軸
+          shank_m: 0.28       # 膝軸 -> 足首軸
+          sole_drop_m: 0.06   # 足首軸 -> 足裏面
+          foot_length_m: 0.23 # 足裏ポリゴンの x 寸法
+          foot_width_m: 0.095 # 足裏ポリゴンの y 寸法
+        mass:
+          # リンク質量 [kg]（URDF の inertial の写し、関節名はその関節が駆動する
+          # 下流リンクを指す。例：thigh は hip_pitch が駆動する大腿リンク）
+          hip_yaw_kg: 0.4
+          hip_roll_kg: 0.4
+          thigh_kg: 2.4
+          shank_kg: 1.5
+          ankle_pitch_kg: 0.25
+          foot_kg: 0.7
+        drive:
+          # Unity 側の関節駆動（SO-101 と同じキー名）。ヒューマノイドの Unity 資産は
+          # まだないため、stiffness / damping / joint_friction / angular_damping は
+          # SO-101 型式既定の名目値を出発点の仮値として流用する。force_limit_nm は
+          # URDF の limit effort（設計値の包絡）と同値。同定・調整は後続で行う。
+          hip_yaw:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 40.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          hip_roll:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 40.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          hip_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 45.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          knee_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 45.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          ankle_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 15.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          ankle_roll:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 12.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # 指令特性（rad の世界。SO-101 の servo 節と同じ置き方）。
+          # goal_speed [rad/s] は股関節の URDF velocity 包絡（3.0）を脚の代表値と
+          # した設計値。goal_acc [rad/s^2] は goal_speed へ 0.1 s で到達する応答を
+          # 仮定した仮値（quadruped と同じ仮定）。実測・同定は後続で行う。
+          goal_speed: 3.0
+          goal_acc: 30.0
+      right:
+        geometry:
+          # left と同じ設計値
+          thigh_m: 0.28
+          shank_m: 0.28
+          sole_drop_m: 0.06
+          foot_length_m: 0.23
+          foot_width_m: 0.095
+        mass:
+          # left と同じ（URDF の inertial の写し）
+          hip_yaw_kg: 0.4
+          hip_roll_kg: 0.4
+          thigh_kg: 2.4
+          shank_kg: 1.5
+          ankle_pitch_kg: 0.25
+          foot_kg: 0.7
+        drive:
+          # left と同じ仮値（出典は left のコメント参照）
+          hip_yaw:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 40.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          hip_roll:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 40.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          hip_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 45.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          knee_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 45.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          ankle_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 15.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          ankle_roll:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 12.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # left と同じ仮値（出典は left のコメント参照）
+          goal_speed: 3.0
+          goal_acc: 30.0
+    upper_body:
+      waist:
+        mass:
+          # リンク質量 [kg]（URDF の inertial の写し）
+          waist_yaw_kg: 0.8
+          torso_kg: 9.0
+        drive:
+          # legs と同じ仮値の流儀。force_limit_nm は URDF の limit effort と同値。
+          waist_yaw:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 30.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          waist_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 30.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # goal_speed は腰関節の URDF velocity 包絡（2.5）を代表値とした設計値。
+          # goal_acc は legs と同じ仮定の仮値。
+          goal_speed: 2.5
+          goal_acc: 25.0
+      arms:
+        left:
+          geometry:
+            # URDF の腕の骨格の設計値（胴体フレームでの肩関節点と軸間距離）
+            shoulder_y_m: 0.20
+            shoulder_z_m: 0.34
+            upper_arm_m: 0.26  # 肩関節点 -> 肘軸
+            forearm_m: 0.24    # 肘軸 -> 手首ピッチ軸
+          mass:
+            # リンク質量 [kg]（URDF の inertial の写し）
+            shoulder_pitch_kg: 0.3
+            shoulder_roll_kg: 0.3
+            upper_arm_kg: 1.3
+            forearm_kg: 0.9
+            wrist_pitch_kg: 0.2
+            hand_kg: 0.35
+          drive:
+            # legs と同じ仮値の流儀。force_limit_nm は URDF の limit effort と同値。
+            # 腕の帰属（アーム用カテゴリの下位かヒューマノイド側か）は判断事項で
+            # 未決定のため、本ファイルはヒューマノイド側の写しとして置く。
+            shoulder_pitch:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 12.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            shoulder_roll:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 12.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            shoulder_yaw:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 8.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            elbow_pitch:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 10.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            wrist_pitch:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 4.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            wrist_roll:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 3.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+          servo:
+            # goal_speed は肩・肘の URDF velocity 包絡（4.0）を代表値とした設計値。
+            # goal_acc は legs と同じ仮定の仮値。
+            goal_speed: 4.0
+            goal_acc: 40.0
+        right:
+          geometry:
+            # left と同じ設計値（shoulder_y_m の符号のみ右側）
+            shoulder_y_m: -0.20
+            shoulder_z_m: 0.34
+            upper_arm_m: 0.26
+            forearm_m: 0.24
+          mass:
+            # left と同じ（URDF の inertial の写し）
+            shoulder_pitch_kg: 0.3
+            shoulder_roll_kg: 0.3
+            upper_arm_kg: 1.3
+            forearm_kg: 0.9
+            wrist_pitch_kg: 0.2
+            hand_kg: 0.35
+          drive:
+            # left と同じ仮値（出典は left のコメント参照）
+            shoulder_pitch:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 12.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            shoulder_roll:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 12.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            shoulder_yaw:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 8.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            elbow_pitch:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 10.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            wrist_pitch:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 4.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+            wrist_roll:
+              stiffness: 10000.0
+              damping: 100.0
+              force_limit_nm: 3.0
+              joint_friction: 0.05
+              angular_damping: 0.05
+              sign: 1
+          servo:
+            # left と同じ仮値（出典は left のコメント参照）
+            goal_speed: 4.0
+            goal_acc: 40.0
+      head:
+        mass:
+          # リンク質量 [kg]（URDF の inertial の写し）
+          neck_kg: 0.3
+          head_kg: 2.4
+        drive:
+          # legs と同じ仮値の流儀。force_limit_nm は URDF の limit effort と同値。
+          neck_yaw:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 3.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+          neck_pitch:
+            stiffness: 10000.0
+            damping: 100.0
+            force_limit_nm: 3.0
+            joint_friction: 0.05
+            angular_damping: 0.05
+            sign: 1
+        servo:
+          # goal_speed は首関節の URDF velocity 包絡（3.0）を代表値とした設計値。
+          # goal_acc は legs と同じ仮定の仮値。
+          goal_speed: 3.0
+          goal_acc: 30.0
+    imu:
+      # 取り付け位置 [m]（base_link 原点からの forward / side / up）。
+      # 暫定で原点に置く（URDF の imu_link と同じ）。対象機が決まった段階で
+      # 取り付け位置を固定する。
+      mount:
+        forward_m: 0.0
+        side_m: 0.0
+        up_m: 0.0

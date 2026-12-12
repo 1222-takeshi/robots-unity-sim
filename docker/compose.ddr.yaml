@@ -1,0 +1,9 @@
+# override: 2輪車両（diff-drive-robot）の ros2_ws/src を ros-jazzy の /ddr_ws/src にマウントする（2輪車両の F2 追加要件）
+#   DDR_WS はホストの絶対パス。tools/mac/lib.sh が既定値 $HOME/workspace/diff-drive-robot/ros2_ws/src を入れ、
+#   そのディレクトリがあるときだけこのファイルを -f で足す（無いパスをマウントすると Docker が空ディレクトリを作るため）。
+#   手で使う場合: DDR_WS=$HOME/workspace/diff-drive-robot/ros2_ws/src docker compose -f docker/compose.yaml -f docker/compose.ddr.yaml up -d ros-jazzy
+#   コンテナ内でのビルド例: cd /ddr_ws && colcon build（build/install/log はコンテナ内の /ddr_ws に作られ、ホストの src は汚さない）
+services:
+  ros-jazzy:
+    volumes:
+      - ${DDR_WS:?DDR_WS を設定してください}:/ddr_ws/src

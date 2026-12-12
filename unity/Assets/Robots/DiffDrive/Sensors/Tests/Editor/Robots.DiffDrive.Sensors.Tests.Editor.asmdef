@@ -1,0 +1,26 @@
+{
+    "allowUnsafeCode": false,
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "excludePlatforms": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "name": "Robots.DiffDrive.Sensors.Tests.Editor",
+    "noEngineReferences": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "references": [
+        "Robots.DiffDrive.Runtime",
+        "Unity.Robotics.ROSTCPConnector.Messages",
+        "Unity.Robotics.ROSTCPConnector.MessageGeneration",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "rootNamespace": "Robots.DiffDrive.Tests",
+    "versionDefines": []
+}

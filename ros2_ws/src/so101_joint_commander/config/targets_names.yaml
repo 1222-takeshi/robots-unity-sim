@@ -1,0 +1,16 @@
+# 名前の扱い: 並びを入れ替えた指令、1 関節だけの指令、知らない名前を混ぜた指令（受ける側は知らない名前を無視して警告し、残りを反映する）
+# 判定は、6 関節それぞれが（知らない名前を無視した）目標に届くかどうか
+criteria_profile: pose
+hold_s: 3.0
+steps:
+  - name: reversed_order
+    keep_order: true
+    positions: {gripper: 0.3, wrist_roll: 0.2, wrist_flex: 0.1, elbow_flex: -0.1, shoulder_lift: 0.2, shoulder_pan: 0.3}
+  - name: single_joint
+    positions: {elbow_flex: 0.4}
+  - name: unknown_name_mixed
+    raw_names: true
+    keep_order: true
+    positions: {foo: 1.0, gripper: 0.6}
+  - name: back_to_zero
+    positions: {shoulder_pan: 0.00000, shoulder_lift: 0.00000, elbow_flex: 0.00000, wrist_flex: 0.00000, wrist_roll: 0.00000, gripper: 0.00000}

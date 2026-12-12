@@ -1,0 +1,28 @@
+# Controllers for moveit_simple_controller_manager.
+# Both controllers are FollowJointTrajectory action servers implemented by
+# so101_trajectory_bridge, which forwards the trajectory to the existing
+# so101_hardware driver contract (/joint_commands + /joint_states).
+# The same configuration is used for mode:=sim, mode:=mock and mode:=real;
+# only the driver behind the topics changes. See docs/so101/moveit_interface.md.
+moveit_simple_controller_manager:
+  controller_names:
+    - arm_controller
+    - gripper_controller
+
+  arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - shoulder_pan
+      - shoulder_lift
+      - elbow_flex
+      - wrist_flex
+      - wrist_roll
+
+  gripper_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - gripper

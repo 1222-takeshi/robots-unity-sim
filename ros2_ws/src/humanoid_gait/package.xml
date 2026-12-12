@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>humanoid_gait</name>
+  <version>0.1.0</version>
+  <description>Biped gait generation node skeleton: turns /cmd_vel into /joint_commands for the humanoid leg joints (humanoid_description). The gait generation itself sits behind insertion points in gait.py (foot trajectory and leg IK); the skeleton publishes the joint contract (names, radians, period) with the neutral pose. Gait parameters come from a replaceable source (built-in defaults, a YAML file, or ROS parameters), and the safe-state content is a swap point pending a decision.</description>
+  <maintainer email="maintainer@example.com">Takeshi Miura</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

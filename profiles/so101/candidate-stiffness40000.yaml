@@ -1,0 +1,20 @@
+# SO-101 候補プロファイル（評価用）。
+# 型式既定（profiles/so101/default.yaml）に対する個体プロファイルとして、
+# shoulder_lift の drive stiffness のみを 10000 → 40000 へ上書きする。
+# 候補の定義は docs/so101/moveit_verification.md の 2026-11-29 追記
+# （T3 の駆動側切り分けで定常偏差 0.0141 → 0.0047 rad を確認した設定）に従う。
+# damping は overshoot 対策の 400 のまま（型式既定の値を引き継ぐ）。
+# 2026-12-07 に決定により、この設定は型式既定（default.yaml）へ採用された
+# 。本ファイルは 2026-12-06 の評価試行で使った指定として残す
+# もので、型式既定の値と一致する。解決結果は採用の前後で変わらない
+# （resolved_hash は 242e6dc35a86 のまま）。
+/**:
+  ros__parameters:
+    profile:
+      robot: so101
+      unit: candidate-stiffness40000
+      schema_version: 1
+    joints:
+      shoulder_lift:
+        drive:
+          stiffness: 40000.0

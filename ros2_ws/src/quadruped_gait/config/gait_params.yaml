@@ -1,0 +1,20 @@
+# 歩容パラメータの読み元（YAML 形式）の例・同梱既定値。
+#
+# 値は mini-quadruped 参照実装（software/gait.hpp の GaitConfig 既定値）と
+# 同じ。歩容パラメータの置き場（制御・シナリオ側か、個体プロファイルか）は
+# 設計上の判断事項で未決定のため、読み元は差し替え可能にしてある
+# （quadruped_gait/params.py 参照。優先順位は コード既定値 ← このファイル
+# ← ROS パラメータ）。
+#
+# サーボ変換の較正（servo_center / dir / offset）はここには置かない。
+# ROS 側ではドライバ側の較正ファイル（quadruped_hardware の config/）が正。
+gait:
+  l1_mm: 50.0          # 上リンク長（leg_ik.hpp の L1）
+  l2_mm: 60.0          # 下リンク長（leg_ik.hpp の L2）
+  hip_height_mm: 95.0  # 股高（足先 z、真下）
+  stride_mm: 36.0      # 1周期の足先移動量、前後
+  step_height_mm: 14.0 # 遊脚期の足先の持ち上げ
+  duty: 0.5            # 支持期の割合（トロット）
+  steps_per_cycle: 40  # 1周期のサンプル数
+  elbow_sign: 1        # 膝の向き（+1 = 後ろ向き）
+  phase_offset: [0.0, 0.5, 0.5, 0.0]  # 脚順 FL / FR / RL / RR

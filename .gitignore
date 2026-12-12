@@ -1,0 +1,63 @@
+# Unity
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+.vs/
+.vscode/
+.idea/
+.DS_Store
+
+# ROS 2 ワークスペース
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# 試験結果（eval/ は README.md と .gitkeep だけ追跡する。FR-F2-9）
+/eval/*
+!/eval/.gitkeep
+!/eval/README.md
+
+# Python
+__pycache__/
+
+# 3D再構成の生成シーン（絶対パスを含む生成物のため追跡しない）
+unity/Assets/Environments/Recon/Scenes/
+unity/Assets/Environments/Recon/Scenes.meta
+
+# Python / local tooling
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Local secrets and logs (never commit)
+.env
+.env.*
+*.log

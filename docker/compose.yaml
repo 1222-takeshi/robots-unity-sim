@@ -1,0 +1,88 @@
+# robots-unity-sim: ROS 2 コンテナ2つ（ディストリビューション間は通信させない: RM 1.2-3 / FR-F2-4）
+#   ros-humble: ROS-TCP-Endpoint 10000 / foxglove_bridge 8765 / ROS_DOMAIN_ID 10（倒立台車）
+#   ros-jazzy : ROS-TCP-Endpoint 10001 / foxglove_bridge 8766 / ROS_DOMAIN_ID 20（2輪車両・アーム）
+# Unity（Mac ホスト）からは 127.0.0.1:10000 / 127.0.0.1:10001 に TCP 接続する。
+#
+# 使い方（リポジトリのルートで）:
+#   docker compose -f docker/compose.yaml build
+#   docker compose -f docker/compose.yaml up -d            # 両方
+#   docker compose -f docker/compose.yaml up -d ros-humble # 片方だけ（FR-F2-8）
+#   docker compose -f docker/compose.yaml exec ros-humble ros-env ros2 topic list
+# 分岐②（hijimasa のフォーク）: -f docker/compose.yaml -f docker/compose.fork.yaml を付けて build/up
+# 2輪車両の ws: DDR_WS=<パス> docker compose -f docker/compose.yaml -f docker/compose.ddr.yaml up -d ros-jazzy
+# 確認した Compose: v2.15.1（Mac の実測値。docker compose config で検証）。start_interval 等の新しい書き方は使わない
+#
+# マウント:
+#   リポジトリのルート -> /robots-unity-sim（tools/ や ros2_ws/ をコンテナから使う）
+#   eval/              -> /eval（rosbag や結果。git の対象外。FR-F2-9）
+name: robots-unity-sim
+
+x-ros-common: &ros-common
+  platform: linux/arm64
+  init: true             # シグナル転送とゾンビ回収
+  restart: unless-stopped
+  volumes:
+    - ..:/robots-unity-sim
+    - ../eval:/eval
+
+services:
+  ros-humble:
+    <<: *ros-common
+    build:
+      context: .
+      dockerfile: ros-humble/Dockerfile
+    image: robots-unity-sim/ros-humble:f1
+    container_name: rus-ros-humble
+    hostname: ros-humble
+    environment:
+      ROS_IP: "0.0.0.0"
+      ROS_TCP_PORT: "10000"
+      FOXGLOVE_PORT: "8765"
+      START_FOXGLOVE: "1"
+      ROS_DOMAIN_ID: "10"
+      # Humble も SingleThreadedExecutor（st）を既定にする。Mac（2026-10-24）の擬似クライアント 3000 往復で、
+      # Jazzy を止めた状態の mt は欠落 7.1%、p95 101.8ms、st は欠落 0%、p50 2.00ms、p95 2.94ms。
+      # 上流のまま（mt）に戻すには HUMBLE_ENDPOINT_EXECUTOR=mt を付けてコンテナを作り直す（up -d --force-recreate ros-humble）。
+      # 注意: st では Unity 側のサービスの応答待ちで ROS→Unity の転送が止まる（docs/F1_README.md）
+      ENDPOINT_EXECUTOR: "${HUMBLE_ENDPOINT_EXECUTOR:-st}"   # mt=上流のまま / st（既定） / events（entrypoint.sh 参照）
+    ports:
+      - "127.0.0.1:10000:10000"   # ROS-TCP-Endpoint (Unity -> Humble)
+      - "127.0.0.1:8765:8765"     # foxglove_bridge (Humble)
+    networks: [humble_net]
+
+  ros-jazzy:
+    <<: *ros-common
+    build:
+      context: .
+      dockerfile: ros-jazzy/Dockerfile
+    image: robots-unity-sim/ros-jazzy:f1
+    container_name: rus-ros-jazzy
+    hostname: ros-jazzy
+    environment:
+      ROS_IP: "0.0.0.0"
+      ROS_TCP_PORT: "10001"
+      FOXGLOVE_PORT: "8766"
+      START_FOXGLOVE: "1"
+      ROS_DOMAIN_ID: "20"
+      # Jazzy の rclpy 7.1.x の MultiThreadedExecutor は ROS→Unity が約 60Hz で頭打ちになり、RTT 試験で約 80% を取りこぼす。
+      # そのため Jazzy は SingleThreadedExecutor（st）を既定にする。Mac（2026-10-24）の擬似クライアント 3000 往復で
+      # st は欠落 0%、p50 2.36ms、p95 3.08ms（mt は欠落約 80%、p95 約 1.3s）。
+      # 上流のまま（mt）に戻すには JAZZY_ENDPOINT_EXECUTOR=mt を付けてコンテナを作り直す（up -d --force-recreate ros-jazzy）。
+      # 注意: st では Unity 側のサービス（ROS→Unity のサービス呼び出し）の応答待ちで ROS→Unity の転送が止まる（docs/F1_README.md）
+      ENDPOINT_EXECUTOR: "${JAZZY_ENDPOINT_EXECUTOR:-st}"
+      # 仮想 Pico（Unity が Mac 側で TCP 9000 を待ち受け、コンテナの base_driver が接続する。RM 3.4 D2 / diff-drive DQ-13）
+      PICO_TCP: "${PICO_TCP:-host.docker.internal:9000}"
+    # Docker Desktop for Mac では最初から引けるが明示しておく（diff-drive DQ-13/17）
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # diff-drive-robot の ros2_ws/src のマウントは docker/compose.ddr.yaml（override）。
+    # tools/mac/lib.sh が DDR_WS（既定 ~/workspace/diff-drive-robot/ros2_ws/src）の存在を確かめ、あるときだけ -f で足す。
+    ports:
+      - "127.0.0.1:10001:10001"   # ROS-TCP-Endpoint (Unity -> Jazzy)
+      - "127.0.0.1:8766:8766"     # foxglove_bridge (Jazzy)
+    networks: [jazzy_net]
+
+# DDS のマルチキャストが混ざらないよう、ネットワークも ROS_DOMAIN_ID も分ける
+networks:
+  humble_net: {}
+  jazzy_net: {}

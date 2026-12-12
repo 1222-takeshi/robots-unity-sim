@@ -1,0 +1,25 @@
+{
+    "name": "Robots.SO101.Runtime",
+    "rootNamespace": "Robots.SO101",
+    "references": [
+        "Unity.Robotics.ROSTCPConnector",
+        "Unity.Robotics.ROSTCPConnector.Messages",
+        "Unity.Robotics.ROSTCPConnector.MessageGeneration",
+        "Unity.Robotics.UrdfImporter"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.robotics.urdf-importer",
+            "expression": "0.5.0",
+            "define": "SO101_URDF_IMPORTER"
+        }
+    ],
+    "noEngineReferences": false
+}

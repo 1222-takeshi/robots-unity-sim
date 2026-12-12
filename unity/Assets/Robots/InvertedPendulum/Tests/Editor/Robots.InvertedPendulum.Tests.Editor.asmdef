@@ -1,0 +1,14 @@
+{
+    "allowUnsafeCode": false,
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "excludePlatforms": [],
+    "includePlatforms": ["Editor"],
+    "name": "Robots.InvertedPendulum.Tests.Editor",
+    "noEngineReferences": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "references": ["Robots.InvertedPendulum.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "rootNamespace": "Robots.InvertedPendulum.Tests",
+    "versionDefines": []
+}

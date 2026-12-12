@@ -1,0 +1,60 @@
+# DiffDrive 型式既定プロファイル（docs/sim2real/parameter_profiles.md）。
+# 値は現在の正（URDF 実測・コード既定）そのもの。個体差は個体プロファイル側で上書きする。
+/**:
+  ros__parameters:
+    profile:
+      robot: diffdrive
+      unit: default
+      schema_version: 1
+    vehicle:
+      # 幾何（2026-11-29 実測の平均値。出典は diff-drive-robot の docs/measurement-record-20261129.md）
+      wheel_diameter_m: 0.067183
+      wheel_separation_m: 0.12873
+    wheels:
+      left:
+        motor:
+          gain: 1.0
+          deadband_rad_per_s: 0.0
+          time_constant_s: 0.0
+      right:
+        motor:
+          gain: 1.0
+          deadband_rad_per_s: 0.0
+          time_constant_s: 0.0
+    firmware:
+      # 仮想 Pico／実機ファームウェア側の量（VirtualPicoWheelModel の既定に対応。VirtualPicoBehaviour へ適用される）
+      target_rpm_max: 50.0
+      ramp_rpm_per_step: 5.0
+      control_period_s: 0.1
+      watchdog_s: 0.3
+      encoder:
+        firmware_slits: 24.0
+        true_slits: 20.0
+        gear_ratio: 1.0
+        edges_per_slit: 1.0
+    lidar:
+      # DiffDriveLidarMath の既定に対応（DiffDriveLidarPublisher へ適用される）
+      beam_count: 360
+      range_min_m: 0.12
+      range_max_m: 8.0
+      publish_rate_hz: 5.0
+    camera:
+      # DiffDriveCameraMath の既定に対応
+      image_width_px: 640
+      image_height_px: 480
+      horizontal_fov_deg: 62.2
+      publish_rate_hz: 10.0
+    sonar:
+      # DiffDriveSonarMath の既定に対応
+      range_min_m: 0.02
+      range_max_m: 4.0
+      field_of_view_rad: 0.261799
+      range_variance_m2: 0.0001
+      publish_rate_hz: 10.0
+      mount:
+        # 取り付け条件（base_link 原点からの位置と、振り角・上向きの傾き）
+        forward_m: 0.10
+        side_m: 0.05
+        up_m: 0.10
+        yaw_deg: 45.0
+        tilt_deg: 7.0

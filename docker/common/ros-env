@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# docker compose exec では ENTRYPOINT が通らないので、ROS 環境を読み込んでからコマンドを実行するラッパー
+# 例: docker compose exec ros-humble ros-env ros2 topic echo /unity_ping
+set -eo pipefail
+# shellcheck disable=SC1090
+source "${ROS_SETUP:-/opt/ros/${ROS_DISTRO}/setup.bash}"
+# shellcheck disable=SC1090
+source "${WS_SETUP:-/opt/ros_tcp_ws/install/setup.bash}"
+exec "$@"

@@ -1,0 +1,36 @@
+# Joint limits used by MoveIt (robot_description_planning).
+# Position limits stay as in the URDF. The URDF velocity limit (10 rad/s) is
+# looser than what the STS3215 driver enforces, so velocity is capped at
+# 1.5 rad/s here: below the driver's soft limit of 2.0 rad/s
+# (so101_hardware max_velocity_rad_s). See docs/so101/moveit_interface.md.
+joint_limits:
+  shoulder_pan:
+    has_velocity_limits: true
+    max_velocity: 1.5
+    has_acceleration_limits: true
+    max_acceleration: 3.0
+  shoulder_lift:
+    has_velocity_limits: true
+    max_velocity: 1.5
+    has_acceleration_limits: true
+    max_acceleration: 3.0
+  elbow_flex:
+    has_velocity_limits: true
+    max_velocity: 1.5
+    has_acceleration_limits: true
+    max_acceleration: 3.0
+  wrist_flex:
+    has_velocity_limits: true
+    max_velocity: 1.5
+    has_acceleration_limits: true
+    max_acceleration: 3.0
+  wrist_roll:
+    has_velocity_limits: true
+    max_velocity: 1.5
+    has_acceleration_limits: true
+    max_acceleration: 3.0
+  gripper:
+    has_velocity_limits: true
+    max_velocity: 1.5
+    has_acceleration_limits: true
+    max_acceleration: 3.0

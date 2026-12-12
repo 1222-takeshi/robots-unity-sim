@@ -1,0 +1,60 @@
+{
+  "seed": 777,
+  "config": {
+    "areaHalfExtent": 1.6000,
+    "wallLimit": 1.9500,
+    "minGap": 0.1500,
+    "maxAttempts": 100,
+    "keepOutRadius": 0.5000,
+    "counts": [
+      { "id": "cardboard_box_01", "min": 1, "max": 4 },
+      { "id": "barrel_03", "min": 0, "max": 3 },
+      { "id": "metal_jerrycan", "min": 0, "max": 3 },
+      { "id": "metal_toolbox", "min": 0, "max": 3 }
+    ]
+  },
+  "assets": [
+    {
+      "id": "cardboard_box_01",
+      "requested": 3,
+      "footprintRadius": 0.3225,
+      "placed": [
+        { "position": [-1.5666, 0.0000, 0.2479], "yawDeg": 16.5892 },
+        { "position": [-0.7969, 0.0000, -1.2626], "yawDeg": 285.5906 },
+        { "position": [0.7409, 0.0000, -1.3362], "yawDeg": 281.5674 }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "barrel_03",
+      "requested": 3,
+      "footprintRadius": 0.4499,
+      "placed": [
+        { "position": [0.6651, 0.0000, 1.1529], "yawDeg": 101.9172 },
+        { "position": [-1.0742, 0.0000, 1.1056], "yawDeg": 13.7627 },
+        { "position": [1.2979, 0.0000, -0.3012], "yawDeg": 50.5610 }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "metal_jerrycan",
+      "requested": 3,
+      "footprintRadius": 0.1951,
+      "placed": [
+        { "position": [-1.3227, 0.0000, -0.7683], "yawDeg": 271.8279 },
+        { "position": [1.4839, 0.0000, 0.6242], "yawDeg": 280.2389 },
+        { "position": [-0.4715, 0.0000, 0.5597], "yawDeg": 192.3704 }
+      ],
+      "unplaced": 0
+    },
+    {
+      "id": "metal_toolbox",
+      "requested": 1,
+      "footprintRadius": 0.2477,
+      "placed": [
+        { "position": [0.4197, 0.0000, -0.6668], "yawDeg": 38.0374 }
+      ],
+      "unplaced": 0
+    }
+  ]
+}

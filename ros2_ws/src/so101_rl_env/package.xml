@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>so101_rl_env</name>
+  <version>0.1.0</version>
+  <description>Lightweight kinematics-only reinforcement-learning environment for SO-101 (reach task v1, see docs/so101/rl_prep.md). Pure Python + numpy on top of the so101_description URDF; no ROS communication dependencies, so episodes can be stepped fast and tests run in a plain pytest environment.</description>
+  <maintainer email="maintainer@example.com">Takeshi Miura</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>so101_description</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
