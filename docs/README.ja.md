@@ -33,7 +33,7 @@ ROS 2 パッケージとプロファイル
 - **強化学習・模倣学習:** シミュレーションのみの小規模な実験です。不合格の結果も記録しています（例: 到達課題の最初の PPO は 90% の合格線に対し 77%。[rl_training.md](so101/rl_training.md)）。
 - **4 脚・ヒューマノイド:** 単体テストと Unity エディタのテストのみ。実機はありません。
 - **実機は未確認:** SO-101 の `mode:=real` は**実機で動かしていません**。残りの確認項目は [real_hardware.md](so101/real_hardware.md) にあります。
-- Unity の EditMode テストはありますが、有効な Unity ライセンスが必要なため CI では回していません。この公開用スナップショットでも再実行していません。
+- Unity の EditMode テストはありますが、有効な Unity ライセンスが必要なため CI では回していません。ここでの動作は未確認です。
 
 ## 必要なもの
 
@@ -65,7 +65,7 @@ docker compose -f docker/compose.yaml exec ros-jazzy ros-env ros2 topic list
 
 ## 既知の問題
 
-- `tools/sim2real/test_object_definition_compat.py` の 2 件のテストは、このスナップショットでは失敗します（英語版 README の deselect を参照）。
+- `tools/sim2real/test_object_definition_compat.py` の 2 件のテストは、既知の失敗があるため CI から除外しています（英語版 README の deselect を参照）。
 - 一部のドキュメントとコードのコメントは、このリポジトリに含まれない設計メモ・実験記録・別リポジトリ（`diff-drive-robot`、`inverted_pendulum`、`mini-quadruped`）を参照しています。
 - `docs/` の多くは作業メモで、整えた手引きではありません。
 

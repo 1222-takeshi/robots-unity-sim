@@ -1,5 +1,20 @@
 # Pre-publication checks
 
+## What to publish
+
+Develop here using reproducible instructions and examples that are safe to
+share. Keep internal operations, customer data, machine identifiers, raw
+private records and material with unclear rights out of public changes,
+issues, comments and attachments. If in doubt, keep the material private
+until reviewed.
+
+Before citing an issue or pull request, open it and verify the repository
+and subject. Numbers can refer to different work across repositories.
+Use the verified public link. If no public source exists, describe only
+the shareable context and omit the private reference.
+
+## Running the checks
+
 Run the gate before every push and before creating any issue or PR. From
 the repository root, create a private plain-text file outside the checkout at
 `~/.config/robots-unity-sim/public-denylist.txt` (override with
