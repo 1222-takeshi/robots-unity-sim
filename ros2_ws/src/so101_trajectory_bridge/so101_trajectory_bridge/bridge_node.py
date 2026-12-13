@@ -24,8 +24,8 @@ import time
 import rclpy
 from control_msgs.action import FollowJointTrajectory
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
-from rclpy.executors import MultiThreadedExecutor
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
@@ -53,6 +53,19 @@ CONTROLLERS = {
 }
 
 
+class ActionProtocolGroup(MutuallyExclusiveCallbackGroup):
+
+    def __init__(self, on_complete):
+        super().__init__()
+        self._on_complete = on_complete
+
+    def ending_execution(self, entity):
+        try:
+            self._on_complete()
+        finally:
+            super().ending_execution(entity)
+
+
 class TrajectoryBridge(Node):
 
     def __init__(self):
@@ -73,6 +86,9 @@ class TrajectoryBridge(Node):
         self._commanded = {}       # joint name -> 直前に送った目標 [rad]
         self._states_lock = threading.Lock()
         self._exec_lock = threading.Lock()   # 同時に1ゴールだけ実行する
+        self._lifecycle_lock = threading.Condition(threading.Lock())
+        self._cancel_pending = {}
+        self._stopping = False
 
         self._pub = self.create_publisher(
             JointState, self.get_parameter('commands_topic').value, 10)
@@ -80,7 +96,9 @@ class TrajectoryBridge(Node):
             JointState, self.get_parameter('states_topic').value,
             self._on_states, 10)
 
-        group = ReentrantCallbackGroup()
+        # Jazzy acknowledges a goal before scheduling its worker. Serialize that
+        # scheduling and cancel handling. The worker is a separate executor task.
+        group = ActionProtocolGroup(self._finish_action_callback)
         self._servers = []
         for controller, joints in CONTROLLERS.items():
             self._servers.append(ActionServer(
@@ -134,22 +152,69 @@ class TrajectoryBridge(Node):
         return GoalResponse.ACCEPT
 
     def _on_cancel(self, goal_handle):
-        return CancelResponse.ACCEPT
+        with self._lifecycle_lock:
+            if self._stopping or not goal_handle.is_active:
+                return CancelResponse.REJECT
+            # The two servers can accept the same client-supplied UUID.
+            self._cancel_pending[id(goal_handle)] = True
+            return CancelResponse.ACCEPT
+
+    def _finish_action_callback(self):
+        with self._lifecycle_lock:
+            if self._cancel_pending:
+                # One protocol callback runs at a time. Its cancel transitions
+                # have finished, including any that the action server rejected.
+                for goal_key in self._cancel_pending:
+                    self._cancel_pending[goal_key] = False
+                self._lifecycle_lock.notify_all()
+
+    def stop_execution(self):
+        with self._lifecycle_lock:
+            self._stopping = True
+            self._lifecycle_lock.notify_all()
 
     # -- 実行 -------------------------------------------------------------
     def _execute(self, goal_handle):
         result = FollowJointTrajectory.Result()
-        if not self._exec_lock.acquire(blocking=False):
-            goal_handle.abort()
-            result.error_code = FollowJointTrajectory.Result.INVALID_GOAL
-            result.error_string = 'another trajectory is already executing'
-            return result
+        goal_key = id(goal_handle)
+        owns_execution = self._exec_lock.acquire(blocking=False)
         try:
-            return self._execute_locked(goal_handle, result)
+            if owns_execution:
+                terminal = self._execute_locked(goal_handle, goal_key, result)
+            else:
+                terminal = goal_handle.abort
+                result.error_code = FollowJointTrajectory.Result.INVALID_GOAL
+                result.error_string = 'another trajectory is already executing'
+            with self._lifecycle_lock:
+                if self._cancel_pending.get(goal_key):
+                    # This worker has finished publishing. Free the shared slot
+                    # before waiting for Jazzy to finish its protocol callback.
+                    if owns_execution:
+                        self._exec_lock.release()
+                        owns_execution = False
+                    self._lifecycle_lock.wait_for(
+                        lambda: self._stopping or not self._cancel_pending.get(goal_key))
+                if not self.context.ok() or not goal_handle.is_active:
+                    return result
+                if goal_handle.is_cancel_requested:
+                    goal_handle.canceled()
+                    result.error_code = FollowJointTrajectory.Result.SUCCESSFUL
+                    result.error_string = 'canceled'
+                elif self._stopping or goal_key in self._cancel_pending:
+                    goal_handle.abort()
+                    result.error_code = FollowJointTrajectory.Result.INVALID_GOAL
+                    result.error_string = ('bridge shutting down' if self._stopping
+                                           else 'cancel transition failed')
+                else:
+                    terminal()
+                return result
         finally:
-            self._exec_lock.release()
+            with self._lifecycle_lock:
+                self._cancel_pending.pop(goal_key, None)
+            if owns_execution:
+                self._exec_lock.release()
 
-    def _execute_locked(self, goal_handle, result):
+    def _execute_locked(self, goal_handle, goal_key, result):
         traj = goal_handle.request.trajectory
         names = list(traj.joint_names)
         points = []
@@ -175,21 +240,18 @@ class TrajectoryBridge(Node):
         while True:
             now = time.monotonic()
             elapsed = now - start
-            if goal_handle.is_cancel_requested:
-                goal_handle.canceled()
-                result.error_code = FollowJointTrajectory.Result.SUCCESSFUL
-                result.error_string = 'canceled'
-                return result
             if now > deadline:
-                goal_handle.abort()
                 result.error_code = FollowJointTrajectory.Result.GOAL_TOLERANCE_VIOLATED
                 result.error_string = (
                     f'goal tolerance {tol:.4f} rad not reached within '
                     f'{duration + self._timeout_margin:.1f} s')
-                return result
+                return goal_handle.abort
 
             target = interpolate(points, names, elapsed)
-            self._publish_command(target)
+            with self._lifecycle_lock:
+                if self._stopping or not self.context.ok() or goal_key in self._cancel_pending:
+                    return None
+                self._publish_command(target)
 
             # フィードバックと到達判定
             fb = FollowJointTrajectory.Feedback()
@@ -207,12 +269,11 @@ class TrajectoryBridge(Node):
                         if settled_since is None:
                             settled_since = now
                         elif now - settled_since >= self._settle_s:
-                            goal_handle.succeed()
                             result.error_code = FollowJointTrajectory.Result.SUCCESSFUL
                             result.error_string = (
                                 f'reached: max error {err:.4f} rad '
                                 f'(tolerance {tol:.4f})')
-                            return result
+                            return goal_handle.succeed
                     else:
                         settled_since = None
             time.sleep(period)
@@ -233,13 +294,15 @@ class TrajectoryBridge(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = TrajectoryBridge()
-    executor = MultiThreadedExecutor()
+    executor = MultiThreadedExecutor(num_threads=2)
     executor.add_node(node)
     try:
         executor.spin()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        node.stop_execution()
+        executor.shutdown()
         node.destroy_node()
         rclpy.try_shutdown()
 
