@@ -32,6 +32,7 @@ The design documents record results with pass/fail criteria that were fixed befo
 
 - **Measured in simulation:** Unity ↔ ROS 2 connectivity through ROS-TCP-Endpoint on Apple Silicon (Humble/Jazzy containers; round-trip time and message-rate measurements in [docs/F1_README.md](docs/F1_README.md)), and a record → replay → compare workflow for the two-wheel vehicle.
 - **Verified against a mock only:** MoveIt 2 planning and trajectory execution for the SO-101 ran through the `mode:=mock` driver (STS3215 register-level mock), not through Unity ([docs/so101/moveit_verification.md](docs/so101/moveit_verification.md)). Visual execution of MoveIt trajectories in Unity is recorded there as unconfirmed.
+  In an isolated mock setup, the SO-101 MoveIt verifier’s opt-in `--stop-contract` mode sends trajectories directly to the [trajectory bridge](docs/so101/moveit_interface.md) and requires a finite, positive `--result-wait-s`.
 - **Reinforcement / imitation learning:** simulation-only experiments with fixed pass lines. Some results are recorded as *not passing* (for example the first reach-task PPO run reached 77 % against a 90 % line, see [docs/so101/rl_training.md](docs/so101/rl_training.md)). Treat them as small experiments, not benchmarks.
 - **Quadruped / humanoid:** covered by unit tests and Unity editor tests; no physical robot involved.
 - **Not verified on real hardware:** the SO-101 `mode:=real` path has **not** been run on a physical arm. [docs/so101/real_hardware.md](docs/so101/real_hardware.md) lists what remains to be confirmed.
