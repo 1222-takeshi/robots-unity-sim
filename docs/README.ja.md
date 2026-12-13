@@ -30,6 +30,7 @@ ROS 2 パッケージとプロファイル
 
 - **シミュレーションで測定済み:** Apple Silicon 上の Unity ↔ ROS 2 疎通（往復時間・メッセージ周期。[F1_README.md](F1_README.md)）、2 輪車両の記録 → 再生 → 照合。
 - **mock のみで確認:** SO-101 の MoveIt 2 の計画・実行は `mode:=mock`（STS3215 のレジスタ再現）経由で、Unity 経由ではありません。Unity 上での見た目の実行は未確認です（[moveit_verification.md](so101/moveit_verification.md)）。
+  隔離した mock 環境では、SO-101 MoveIt の検証ツールに `--stop-contract` を明示すると、[軌道の受け口](so101/moveit_interface.md)へ軌道を直接送信します。このオプションには有限の正の `--result-wait-s` が必須です。
 - **強化学習・模倣学習:** シミュレーションのみの小規模な実験です。不合格の結果も記録しています（例: 到達課題の最初の PPO は 90% の合格線に対し 77%。[rl_training.md](so101/rl_training.md)）。
 - **4 脚・ヒューマノイド:** 単体テストと Unity エディタのテストのみ。実機はありません。
 - **実機は未確認:** SO-101 の `mode:=real` は**実機で動かしていません**。残りの確認項目は [real_hardware.md](so101/real_hardware.md) にあります。
