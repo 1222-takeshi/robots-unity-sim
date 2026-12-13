@@ -1,6 +1,6 @@
 """Exercise main's cleanup with a live or already stopped rclpy context."""
 
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -12,8 +12,9 @@ def test_main_shuts_down_context(monkeypatch, context_already_shutdown):
     from so101_trajectory_bridge import bridge_node
 
     context = rclpy.get_default_context()
-    node = Mock()
-    executor = Mock()
+    cleanup = Mock()
+    node = cleanup.node
+    executor = cleanup.executor
 
     def interrupt_spin():
         if context_already_shutdown:
@@ -22,11 +23,15 @@ def test_main_shuts_down_context(monkeypatch, context_already_shutdown):
 
     executor.spin.side_effect = interrupt_spin
     monkeypatch.setattr(bridge_node, 'TrajectoryBridge', lambda: node)
-    monkeypatch.setattr(bridge_node, 'MultiThreadedExecutor', lambda: executor)
+    executor_factory = Mock(return_value=executor)
+    monkeypatch.setattr(bridge_node, 'MultiThreadedExecutor', executor_factory)
 
     try:
         bridge_node.main(args=[])
-        node.destroy_node.assert_called_once_with()
+        executor_factory.assert_called_once_with(num_threads=2)
+        assert cleanup.mock_calls == [call.executor.add_node(node), call.executor.spin(),
+                                      call.node.stop_execution(), call.executor.shutdown(),
+                                      call.node.destroy_node()]
         assert not context.ok()
     finally:
         rclpy.try_shutdown()
