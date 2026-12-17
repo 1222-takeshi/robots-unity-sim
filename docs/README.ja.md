@@ -66,7 +66,7 @@ docker compose -f docker/compose.yaml exec ros-jazzy ros-env ros2 topic list
 
 ## 既知の問題
 
-- `tools/sim2real/test_object_definition_compat.py` の 2 件のテストは、既知の失敗があるため CI から除外しています（英語版 README の deselect を参照）。
+- `tools/sim2real/test_object_definition_compat.py` の `test_current_path_colors_match_render_palette` は、既知の失敗があるため CI から除外しています（英語版 README の deselect を参照）。
 - 一部のドキュメントとコードのコメントは、このリポジトリに含まれない設計メモ・実験記録・別リポジトリ（`diff-drive-robot`、`inverted_pendulum`、`mini-quadruped`）を参照しています。
 - `docs/` の多くは作業メモで、整えた手引きではありません。
 
