@@ -87,3 +87,10 @@ def test_close_closes_the_port_without_sending_anything(fake_serial):
     (ser,) = fake_serial.instances
     transport.close()
     assert ser.closed is True and ser.written == []
+
+
+def test_short_write_is_an_io_failure(fake_serial):
+    transport = SerialTransport('/dev/ttyFAKE0')
+    fake_serial.instances[0].write = lambda data: len(data) - 1
+    with pytest.raises(OSError, match='incomplete'):
+        transport.write(b'abc')

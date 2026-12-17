@@ -11,7 +11,8 @@ class SerialTransport:
                                   write_timeout=0.1, exclusive=True)
 
     def write(self, data):
-        self._ser.write(data)
+        if self._ser.write(data) != len(data):
+            raise OSError('incomplete serial write')
         self._ser.flush()
 
     def read(self, n, timeout):

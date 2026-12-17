@@ -7,6 +7,7 @@ min_rad / max_rad は送る目標の範囲（URDF の limit 以内にする）�
 """
 import math
 from dataclasses import dataclass
+from functools import cached_property
 
 import yaml
 
@@ -30,15 +31,28 @@ class JointCalibration:
     def speed_to_rad_s(self, ticks_per_s):
         return self.direction * ticks_per_s * RAD_PER_TICK
 
-    def to_ticks(self, rad, clamp=True):
-        """範囲 [min_rad, max_rad] に切り詰めてから ticks にする（0〜4095 にも収める）。
+    @cached_property
+    def tick_bounds(self):
+        """復号しても較正範囲に入る整数区間。端点の浮動小数点往復によるずれも照合する。"""
+        a, b = sorted(self.offset_ticks + self.direction * r / RAD_PER_TICK
+                      for r in (self.min_rad, self.max_rad))
+        # 整数端が除外されないよう隣も調べる。採否は元の rad 範囲だけで決める。
+        last = protocol.TICKS_PER_REV - 1
+        lo = max(0, math.ceil(max(0, a)) - 1)
+        hi = min(last, math.floor(min(last, b)) + 1)
+        while lo <= hi and not self.min_rad <= self.to_rad(lo) <= self.max_rad:
+            lo += 1
+        while lo <= hi and not self.min_rad <= self.to_rad(hi) <= self.max_rad:
+            hi -= 1
+        if lo > hi:
+            raise ValueError(f'{self.name}: no integer tick in calibrated register range')
+        return lo, hi
 
-        clamp=False は範囲に切り詰めない（0〜4095 にだけ収める）。範囲の少し外にいる関節の現在位置を、境界へ飛ばさず書くため。
-        """
-        if clamp:
-            rad = min(max(rad, self.min_rad), self.max_rad)
-        ticks = round(self.offset_ticks + self.direction * rad / RAD_PER_TICK)
-        return min(max(ticks, 0), protocol.TICKS_PER_REV - 1)
+    def to_ticks(self, rad, clamp=True):
+        """最近接の整数を較正区間に収める。clamp=False はレジスタ範囲だけに制限する。"""
+        lo, hi = self.tick_bounds if clamp else (0, protocol.TICKS_PER_REV - 1)
+        ticks = self.offset_ticks + self.direction * rad / RAD_PER_TICK
+        return round(min(max(ticks, lo), hi))
 
     def contains(self, rad, tol_rad=0.02):
         """範囲 [min_rad, max_rad] の中か（読み値の量子化と雑音のため tol_rad の余裕を見る）。"""
@@ -81,6 +95,7 @@ def parse(data):
             raise ValueError(f'{cal.name}: need finite min_rad < max_rad')
         if cal.name in names or cal.servo_id in ids:
             raise ValueError(f'{cal.name}: duplicate name or id')
+        _ = cal.tick_bounds  # バスを開く前に空区間を拒否する
         names.add(cal.name)
         ids.add(cal.servo_id)
         out.append(cal)

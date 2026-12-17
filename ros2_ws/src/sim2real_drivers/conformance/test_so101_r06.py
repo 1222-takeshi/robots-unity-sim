@@ -73,9 +73,8 @@ def test_r06b_out_of_range_command_is_clamped_and_speed_is_limited():
         d.step()
         cur = goal_writes(mock)[-1]
         for j in joints:
-            # 範囲内。ticks への丸めで 1 カウント(約 0.088°)までは超えうる（R-02 も量子化 1 カウントを許容している）
-            assert j.min_rad - RAD_PER_TICK <= j.to_rad(cur[j.servo_id]) <= j.max_rad + RAD_PER_TICK
-            assert abs(cur[j.servo_id] - prev[j.servo_id]) * RAD_PER_TICK <= 2.0 * 0.02 + RAD_PER_TICK
+            assert j.min_rad <= j.to_rad(cur[j.servo_id]) <= j.max_rad
+            assert abs(cur[j.servo_id] - prev[j.servo_id]) * RAD_PER_TICK <= 2.0 * 0.02
         prev = cur
 
 

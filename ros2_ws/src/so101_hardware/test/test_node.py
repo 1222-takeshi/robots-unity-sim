@@ -325,3 +325,10 @@ def test_node_turns_torque_off_when_the_whole_bus_disconnects():
     finally:
         n.shutdown()
         n.destroy_node()
+
+
+def test_sub_tick_limit_rejected_before_opening_bus(monkeypatch, calibrated_file):
+    monkeypatch.setattr(node_mod, 'build_bus', lambda *args: pytest.fail('opened bus'))
+    with pytest.raises(ValueError, match='less than 1 tick'):
+        _build(transport='serial', real_enable=True, calibration_file=calibrated_file,
+               max_velocity_rad_s=0.05)
