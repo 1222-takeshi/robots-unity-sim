@@ -11,6 +11,7 @@ is classified tests_passed.
 """
 import argparse
 import json
+import math
 import os
 import signal
 import subprocess
@@ -31,8 +32,8 @@ def positive(kind):
             value = kind(text)
         except ValueError:
             raise argparse.ArgumentTypeError(f"not a number: {text!r}")
-        if not value > 0:
-            raise argparse.ArgumentTypeError(f"must be greater than 0: {text}")
+        if not (math.isfinite(value) and value > 0):
+            raise argparse.ArgumentTypeError(f"must be a finite number greater than 0: {text}")
         return value
     return parse
 
@@ -62,6 +63,28 @@ def run_unity(cmd, timeout):
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
         return proc.wait(), True
+    except KeyboardInterrupt:
+        # Unity runs in its own session, so Ctrl-C does not reach it: kill the group, then re-raise.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait()
+        raise
+
+
+def make_run_dir(parent):
+    """Create run-<UTC second>[-N] under parent; never fails on a same-second restart."""
+    parent.mkdir(parents=True, exist_ok=True)
+    stem = datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
+    for n in range(1000):
+        out = parent / (stem if n == 0 else f"{stem}-{n}")
+        try:
+            out.mkdir()
+            return out
+        except FileExistsError:
+            continue
+    raise FileExistsError(f"no free run directory under {parent}")
 
 
 def redact(text, out_dir):
@@ -80,15 +103,23 @@ def main(argv=None):
     if not unity.is_file():
         print("Unity editor not found; set UNITY to its executable", file=sys.stderr)
         return 2
-    out = a.out_dir.resolve() / datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
-    out.mkdir(parents=True)
+    if not os.access(unity, os.X_OK):
+        print("Unity editor is not executable; fix its permissions or set UNITY", file=sys.stderr)
+        return 2
+    out = make_run_dir(a.out_dir.resolve())
     meta = {"started": datetime.now(timezone.utc).isoformat(), "repeat": a.repeat,
             "timeout_seconds": a.timeout, "filter": a.filter, "unity": unity.name, "runs": []}
+    interrupted = False
     for i in range(1, a.repeat + 1):
         results, log = out / f"results_{i}.xml", out / f"unity_{i}.log"
         cmd = build_command(unity, REPO / "unity", results, log, a.filter)
         began = datetime.now(timezone.utc).isoformat()
-        code, timed_out = run_unity(cmd, a.timeout)
+        try:
+            code, timed_out = run_unity(cmd, a.timeout)
+        except KeyboardInterrupt:
+            interrupted = True
+            print(f"run {i}/{a.repeat}: interrupted; Unity process group killed", file=sys.stderr)
+            break
         summary = summarizer.summarize(results, code, timed_out)
         summary["results_file"] = results.name
         (out / f"summary_{i}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
@@ -97,7 +128,11 @@ def main(argv=None):
                              "command": [redact(c, out) for c in cmd[1:]]})
         print(f"run {i}/{a.repeat}: category={summary['category']} exit_code={code}", file=sys.stderr)
     meta["finished"] = datetime.now(timezone.utc).isoformat()
+    if interrupted:
+        meta["interrupted"] = True
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+    if interrupted:
+        return 130
     return 0 if all(r["category"] == "tests_passed" for r in meta["runs"]) else 1
 
 

@@ -1,5 +1,10 @@
 """Tests for run_editmode.py (no Unity needed; the editor process is replaced)."""
 import json
+import os
+import signal
+import subprocess
+import sys
+import time
 
 import pytest
 
@@ -13,6 +18,7 @@ PASSED = ('<test-run total="1" passed="1" failed="0" inconclusive="0" skipped="0
 def env(tmp_path, monkeypatch):
     unity = tmp_path / "Unity"
     unity.write_text("")
+    unity.chmod(0o755)
     monkeypatch.setenv("UNITY", str(unity))
     return tmp_path
 
@@ -84,3 +90,75 @@ def test_abnormal_exit_and_missing_results_are_classified(env, monkeypatch):
 def test_missing_editor_is_an_error(env, monkeypatch):
     monkeypatch.setenv("UNITY", str(env / "nope"))
     assert r.main(["--out-dir", str(env / "o")]) == 2
+
+
+# --- hardening tests -------------------------------------------------------
+
+@pytest.mark.parametrize("value", ["inf", "-inf", "1e400", "Infinity", "nan", "0", "-1"])
+def test_timeout_must_be_a_positive_finite_number(env, monkeypatch, capsys, value):
+    seen = fake_unity(monkeypatch, [])
+    with pytest.raises(SystemExit) as e:
+        r.main(["--timeout", value, "--out-dir", str(env / "o")])
+    assert e.value.code == 2 and seen == []
+
+
+def test_same_second_restart_gets_a_unique_dir_without_traceback(env, monkeypatch):
+    from datetime import datetime as real
+
+    class Frozen(real):
+        @classmethod
+        def now(cls, tz=None):
+            return real(2026, 1, 1, 0, 0, 0, tzinfo=tz)
+    monkeypatch.setattr(r, "datetime", Frozen)
+    fake_unity(monkeypatch, [(0, False, PASSED)] * 2)
+    assert r.main(["--out-dir", str(env / "o")]) == 0
+    assert r.main(["--out-dir", str(env / "o")]) == 0
+    names = sorted(d.name for d in (env / "o").iterdir())
+    assert names == ["run-20260101T000000Z", "run-20260101T000000Z-1"]
+    for d in (env / "o").iterdir():
+        assert (d / "meta.json").is_file()
+
+
+def test_unexecutable_unity_is_a_clean_exit_2(env, monkeypatch, capsys):
+    (env / "Unity").chmod(0o644)
+    seen = fake_unity(monkeypatch, [])
+    assert r.main(["--out-dir", str(env / "o")]) == 2
+    assert "not executable" in capsys.readouterr().err
+    assert seen == [] and not (env / "o").exists()
+
+
+def _alive(pgid):
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+
+def test_sigint_kills_the_unity_process_group(tmp_path):
+    """Real run_unity with a fake Unity that spawns a grandchild; SIGINT the runner."""
+    pidfile = tmp_path / "pids"
+    fake = tmp_path / "fakeunity.sh"
+    fake.write_text(f"#!/bin/bash\nsleep 300 &\necho $$ $! > {pidfile}\nwait\n")
+    fake.chmod(0o755)
+    driver = ("import sys, run_editmode as r\n"
+              "sys.exit(r.main(['--out-dir', sys.argv[1], '--timeout', '300']))\n")
+    here = os.path.dirname(os.path.abspath(__file__))
+    proc = subprocess.Popen([sys.executable, "-c", driver, str(tmp_path / "o")], cwd=here,
+                            env={**os.environ, "UNITY": str(fake)}, stderr=subprocess.PIPE, text=True)
+    for _ in range(100):
+        if pidfile.exists() and len(pidfile.read_text().split()) == 2:
+            break
+        time.sleep(0.1)
+    pgid, child = map(int, pidfile.read_text().split())
+    assert _alive(pgid)
+    proc.send_signal(signal.SIGINT)
+    _, err = proc.communicate(timeout=20)
+    assert proc.returncode == 130 and "Traceback" not in err
+    for _ in range(50):
+        if not _alive(pgid):
+            break
+        time.sleep(0.1)
+    assert not _alive(pgid)
+    meta = json.loads(next((tmp_path / "o").iterdir()).joinpath("meta.json").read_text())
+    assert meta["interrupted"] is True
