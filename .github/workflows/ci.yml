@@ -41,6 +41,12 @@ jobs:
           python -m pytest tools/sim2real -q \
             --deselect tools/sim2real/test_object_definition_compat.py::test_current_path_colors_match_render_palette
 
+      # Summarizer and runner tests; the editor is replaced by a stub.
+      - name: Run Unity test tooling tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest tools/unity_tests -q
+
       # These ROS 2 packages' tests run as plain pytest without ROS installed.
       - name: Run ROS 2 package tests (pure Python)
         env:
