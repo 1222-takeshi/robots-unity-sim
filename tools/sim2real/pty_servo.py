@@ -69,18 +69,28 @@ class PtyServo:
     # --- 試験用 ------------------------------------------------------------------------
     def close_master(self):
         """切断のまね: master を閉じる。slave 側は以後 I/O エラーになる。"""
-        self._stop.set()
-        try:
-            os.close(self.master)
-        except OSError:
-            pass
+        with self._lock:
+            if self.master is None:
+                return
+            self._stop.set()
+            # Keep the fd reserved until the reader can no longer use it.
+            self.thread.join()
+            try:
+                os.close(self.master)
+            except OSError:
+                pass
+            self.master = None
 
     def close(self):
         self.close_master()
-        try:
-            os.close(self._slave)
-        except OSError:
-            pass
+        with self._lock:
+            if self._slave is None:
+                return
+            try:
+                os.close(self._slave)
+            except OSError:
+                pass
+            self._slave = None
 
     # --- 本体 --------------------------------------------------------------------------
     def _take(self, key):
