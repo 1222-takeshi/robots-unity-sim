@@ -16,44 +16,57 @@ except ImportError:
     # ROS の無い環境では、ドライバの import に必要な ROS モジュールだけを
     # スタブに差し替えて読み込む（判定ロジック自体は ROS に依存しない）。
     sys.modules.pop('wheelduck_cycle_driver', None)
-    rclpy = types.ModuleType('rclpy')
-    rclpy_node = types.ModuleType('rclpy.node')
+    _stub_names = (
+        'rclpy', 'rclpy.node', 'rosgraph_msgs', 'rosgraph_msgs.msg',
+        'sensor_msgs', 'sensor_msgs.msg',
+        'so101_rl_env', 'so101_rl_env.kinematics',
+    )
+    _saved_modules = {name: sys.modules.get(name) for name in _stub_names}
+    try:
+        rclpy = types.ModuleType('rclpy')
+        rclpy_node = types.ModuleType('rclpy.node')
 
-    class _Node:
-        pass
+        class _Node:
+            pass
 
-    rclpy_node.Node = _Node
-    rclpy.node = rclpy_node
-    sys.modules['rclpy'] = rclpy
-    sys.modules['rclpy.node'] = rclpy_node
-    rosgraph = types.ModuleType('rosgraph_msgs')
-    rosgraph_msg = types.ModuleType('rosgraph_msgs.msg')
+        rclpy_node.Node = _Node
+        rclpy.node = rclpy_node
+        sys.modules['rclpy'] = rclpy
+        sys.modules['rclpy.node'] = rclpy_node
+        rosgraph = types.ModuleType('rosgraph_msgs')
+        rosgraph_msg = types.ModuleType('rosgraph_msgs.msg')
 
-    class _Clock:
-        pass
+        class _Clock:
+            pass
 
-    rosgraph_msg.Clock = _Clock
-    rosgraph.msg = rosgraph_msg
-    sys.modules['rosgraph_msgs'] = rosgraph
-    sys.modules['rosgraph_msgs.msg'] = rosgraph_msg
-    sensor = types.ModuleType('sensor_msgs')
-    sensor_msg = types.ModuleType('sensor_msgs.msg')
+        rosgraph_msg.Clock = _Clock
+        rosgraph.msg = rosgraph_msg
+        sys.modules['rosgraph_msgs'] = rosgraph
+        sys.modules['rosgraph_msgs.msg'] = rosgraph_msg
+        sensor = types.ModuleType('sensor_msgs')
+        sensor_msg = types.ModuleType('sensor_msgs.msg')
 
-    class _JointState:
-        pass
+        class _JointState:
+            pass
 
-    sensor_msg.JointState = _JointState
-    sensor.msg = sensor_msg
-    sys.modules['sensor_msgs'] = sensor
-    sys.modules['sensor_msgs.msg'] = sensor_msg
-    rl_env = types.ModuleType('so101_rl_env')
-    rl_kin = types.ModuleType('so101_rl_env.kinematics')
-    rl_kin.load_chain = lambda *a, **k: None
-    rl_kin._axis_rotation = lambda *a, **k: None
-    rl_env.kinematics = rl_kin
-    sys.modules.setdefault('so101_rl_env', rl_env)
-    sys.modules.setdefault('so101_rl_env.kinematics', rl_kin)
-    import wheelduck_cycle_driver as wd  # noqa: E402
+        sensor_msg.JointState = _JointState
+        sensor.msg = sensor_msg
+        sys.modules['sensor_msgs'] = sensor
+        sys.modules['sensor_msgs.msg'] = sensor_msg
+        rl_env = types.ModuleType('so101_rl_env')
+        rl_kin = types.ModuleType('so101_rl_env.kinematics')
+        rl_kin.load_chain = lambda *a, **k: None
+        rl_kin._axis_rotation = lambda *a, **k: None
+        rl_env.kinematics = rl_kin
+        sys.modules.setdefault('so101_rl_env', rl_env)
+        sys.modules.setdefault('so101_rl_env.kinematics', rl_kin)
+        import wheelduck_cycle_driver as wd  # noqa: E402
+    finally:
+        for _name, _module in _saved_modules.items():
+            if _module is None:
+                sys.modules.pop(_name, None)
+            else:
+                sys.modules[_name] = _module
 
 
 TARGET_ERA_1112 = [0.055, 0.0, 0.0926]  # 試行11・12 の時代の配置目標

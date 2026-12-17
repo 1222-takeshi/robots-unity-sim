@@ -70,7 +70,6 @@ pip install pytest pyyaml numpy
 
 # tools (run from the repository root; some tests call `git`, so run inside a git checkout)
 python -m pytest tools/sim2real -q \
-  --deselect tools/sim2real/test_object_definition_compat.py::test_current_path_values_match_pickplace \
   --deselect tools/sim2real/test_object_definition_compat.py::test_current_path_colors_match_render_palette
 
 # ROS 2 packages that do not import ROS at test time
@@ -83,7 +82,7 @@ The same checks run in GitHub Actions on hosted runners (`.github/workflows/ci.y
 
 ## Known issues
 
-- Two tests in `tools/sim2real/test_object_definition_compat.py` are excluded from CI because of known failures (see the deselect flags above).
+- One test in `tools/sim2real/test_object_definition_compat.py` (`test_current_path_colors_match_render_palette`) is excluded from CI because of a known failure (see the deselect flag above).
 - Some documents and code comments refer to design notes, experiment records and sibling repositories (`diff-drive-robot`, `inverted_pendulum`, `mini-quadruped`) that are not part of this repository.
 - `docs/` is mostly Japanese, and several files are working notes rather than polished guides.
 
