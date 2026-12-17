@@ -74,5 +74,5 @@ def test_r23_same_driver_same_register_writes_over_mock_and_serial():
     time.sleep(0.5)   # pty の受信スレッドが残りの指令を処理し終えるのを待つ
     via_pty = goals_written([p for _, p in servo.requests])
     servo.close()
-    assert len(via_mock) > 90
+    assert len(via_mock) == 90  # 初回も現在位置だけを 1 回書く
     assert via_mock == via_pty

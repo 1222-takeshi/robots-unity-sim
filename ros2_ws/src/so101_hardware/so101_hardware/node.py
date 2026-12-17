@@ -25,7 +25,8 @@ from rclpy.parameter import Parameter
 from sensor_msgs.msg import JointState
 
 from so101_hardware import calibration, profile
-from so101_hardware.driver import ArmDriver, IoStallError, MissingServoError, OutOfRangeError
+from so101_hardware.driver import (ArmDriver, IoStallError, MissingServoError,
+                                    OutOfRangeError, check_velocity)
 from so101_hardware.mock import MockTransport
 from so101_hardware.sts3215 import STS3215Bus
 
@@ -175,6 +176,8 @@ class DriverNode(Node):
         joints, meta = calibration.load(p['calibration_file'])
         if p['transport'] == 'mock':
             self.get_logger().info('transport: mock (no hardware)')
+        if p['max_velocity_rad_s'] is not None:
+            check_velocity(p['max_velocity_rad_s'], 1.0 / p['rate_hz'])
         bus = build_bus(p['transport'], joints, meta, p)   # serial は max_velocity_rad_s が無ければここで拒否
         if p['max_velocity_rad_s'] is None:
             p['max_velocity_rad_s'] = MOCK_MAX_VELOCITY_RAD_S
@@ -216,6 +219,8 @@ class DriverNode(Node):
         return self.get_clock().now().nanoseconds * 1e-9 - t
 
     def _on_command(self, msg):
+        if self.driver.hold_fault:
+            return
         age = self._stamp_age_s(msg.header.stamp)
         _, ignored = self.driver.command(list(msg.name), list(msg.position), stamp_age_s=age)
         if age > self.driver.command_timeout_s:
@@ -233,6 +238,8 @@ class DriverNode(Node):
 
     def _tick(self):
         state = self.driver.step()
+        if self.driver.hold_fault:
+            self.get_logger().error(self.driver.hold_fault, once=True)
         late = [n for n in self.names if self.driver.stale[n] > self.stale_limit]
         if late:
             self.get_logger().error('no reply from: ' + ', '.join(late), throttle_duration_sec=1.0)

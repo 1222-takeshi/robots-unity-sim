@@ -1,4 +1,5 @@
 import math
+from unittest.mock import Mock
 
 import pytest
 
@@ -69,26 +70,29 @@ def test_torque_is_enabled_with_the_current_position_as_the_goal():
     assert mock.torque(1) == 1
 
 
-def test_torque_is_refused_when_a_joint_starts_outside_the_calibrated_range():
-    # shoulder_pan の範囲は ±1.92 rad（ticks 3300 が上端）。ticks 4000 は約 2.99 rad で範囲外
+@pytest.mark.parametrize('pan', [3300, 3310, 4000])
+def test_torque_is_refused_when_a_joint_starts_outside_the_calibrated_range(pan):
+    # 上端は 3299。3300 と 3310 も測定用の余裕を使わず拒否する。
     bus, mock, clock = make_bus(
-        start_ticks={1: 4000, 2: 2048, 3: 2048, 4: 2048, 5: 2048, 6: 2048},
+        start_ticks={1: pan, 2: 2048, 3: 2048, 4: 2048, 5: 2048, 6: 2048},
         tau_s=0.02)
     drv = ArmDriver(bus, joints(), clock=clock)
     drv.start()
     drv.command(['gripper'], [0.1])
+    writes = drv.bus.write_goals = Mock(wraps=drv.bus.write_goals)
     with pytest.raises(OutOfRangeError, match='shoulder_pan'):
         drv.step()
     assert all(mock.torque(i) == 0 for i in range(1, 7)) and not drv.torque_on
-    assert mock.goal_ticks(1) != 3300   # 境界への書き込み（クランプ）をしていない
+    assert not writes.called
     with pytest.raises(OutOfRangeError):   # 指令が続いても入れない
         drv.step()
     assert all(mock.torque(i) == 0 for i in range(1, 7))
 
 
-def test_torque_is_enabled_when_a_joint_sits_exactly_on_the_limit():
+def test_torque_is_enabled_at_last_in_range_tick():
     j = joints()[0]
     edge = j.to_ticks(j.max_rad)
+    assert edge == 3299
     bus, mock, clock = make_bus(
         start_ticks={1: edge, 2: 2048, 3: 2048, 4: 2048, 5: 2048, 6: 2048},
         tau_s=0.02)
@@ -213,23 +217,6 @@ def test_velocity_is_reported_in_rad_per_s():
     assert math.isfinite(drv.measured['gripper'][1])
 
 
-def test_torque_goal_keeps_the_raw_ticks_of_a_joint_just_outside_the_range():
-    # shoulder_pan の上端は ticks 3300。3310 は範囲の外 0.016 rad で、許容（0.02 rad）の中
-    bus, mock, clock = make_bus(
-        start_ticks={1: 3310, 2: 2048, 3: 2048, 4: 2048, 5: 2048, 6: 2048},
-        tau_s=0.02)
-    drv = ArmDriver(bus, joints(), clock=clock, max_velocity_rad_s=0.01)
-    drv.start()
-    drv.command(['gripper'], [0.1])
-    drv.step()
-    assert mock.torque(1) == 1 and mock.goal_ticks(1) == 3310   # 3300 へクランプしない
-    for _ in range(5):   # 以後も 1 周期の上限（0.01 rad/s × 0.02 s）を超えて動かさない
-        clock.advance(0.02)
-        drv.command(['gripper'], [0.1])
-        drv.step()
-        assert 3310 - mock.goal_ticks(1) <= 1
-
-
 def test_torque_waits_until_every_joint_is_read_in_this_cycle():
     drv, mock, clock = make()
     drv.start()
@@ -274,6 +261,7 @@ def test_a_stale_command_does_not_refresh_the_deadline():
     drv, mock, clock = make(command_timeout_s=0.5)
     drv.start()
     drv.command(['gripper'], [0.2])
+    drv.step()  # 保持を検査する前に有効な指令でトルクを入れる
     clock.advance(0.4)
     accepted, _ = drv.command(['gripper'], [0.8], stamp_age_s=2.0)   # 古い stamp: 捨てる
     assert accepted == [] and drv.target['gripper'] == pytest.approx(0.2)
