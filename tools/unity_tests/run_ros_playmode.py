@@ -67,6 +67,8 @@ def preflight(a, unity):
                               ("--params", a.params, "is_file")):
         if not getattr(Path(path), want)():
             errs.append(f"{label} not found: {path}")
+    if Path(unity).is_file() and not os.access(unity, os.X_OK):
+        errs.append(f"Unity editor is not executable: {unity}")
     if (base.REPO / "unity" / "Temp" / "UnityLockfile").exists():
         errs.append("unity/Temp/UnityLockfile exists (editor open or left over)")
     if not port_free():
@@ -123,8 +125,7 @@ def main(argv=None):
     if errs:
         print("preflight failed:\n  " + "\n  ".join(errs), file=sys.stderr)
         return 2
-    out = a.out_dir.resolve() / datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
-    out.mkdir(parents=True)
+    out = base.make_run_dir(a.out_dir.resolve())
     shutil.copy(a.params, out / "balance_controller.yaml")
     meta = {"started": datetime.now(timezone.utc).isoformat(), "image": a.image, "timeout_seconds": a.timeout,
             "tests": {}}
@@ -144,6 +145,10 @@ def main(argv=None):
             (out / f"summary_{t}.json").write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n")
             meta["tests"][t] = {"category": s["category"], "exit_code": s["exit_code"], "counts": s.get("counts")}
             print(f"{t}: category={s['category']} exit_code={s['exit_code']}", file=sys.stderr)
+    except KeyboardInterrupt:
+        print("interrupted; Unity process group killed, container removed", file=sys.stderr)
+        meta["interrupted"] = True
+        return 130
     finally:
         sh(["docker", "rm", "-f", a.container])  # preflight showed the name was free: ours only
         meta["finished"] = datetime.now(timezone.utc).isoformat()

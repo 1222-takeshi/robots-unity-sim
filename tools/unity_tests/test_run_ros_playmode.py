@@ -13,7 +13,7 @@ OK = XML.format(p=1, f=0, s=0, res="Passed")
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    unity = tmp_path / "Unity"; unity.write_text("")
+    unity = tmp_path / "Unity"; unity.write_text(""); unity.chmod(0o755)
     src = tmp_path / "ctl"; src.mkdir()
     yml = tmp_path / "p.yaml"; yml.write_text("x: 1\n")
     monkeypatch.setenv("UNITY", str(unity))
@@ -131,3 +131,58 @@ def test_container_command_mounts_source_read_only_on_loopback_only():
     cmd = r.docker_run_cmd("c", "img", "/src", "/out")
     assert "127.0.0.1:10002:10000" in cmd and "/src:/ws/src/balance_bot_control:ro" in cmd
     assert "--privileged" not in cmd and cmd[-1] == "img"
+
+
+# --- hardening tests -------------------------------------------------------
+
+@pytest.mark.parametrize("value", ["inf", "-inf", "1e400", "nan", "0", "-1"])
+def test_timeout_must_be_a_positive_finite_number(env, monkeypatch, value):
+    _, calls, args = env
+    seen = fake_unity(monkeypatch, [])
+    with pytest.raises(SystemExit) as e:
+        r.main(args + ["--timeout", value])
+    assert e.value.code == 2 and seen == [] and calls == []
+
+
+def test_listen_timeout_rejects_inf(env):
+    _, _, args = env
+    with pytest.raises(SystemExit) as e:
+        r.main(args + ["--listen-timeout", "inf"])
+    assert e.value.code == 2
+
+
+def test_same_second_restart_gets_a_unique_dir_without_traceback(env, monkeypatch):
+    from datetime import datetime as real
+    tmp, calls, args = env
+
+    class Frozen(real):
+        @classmethod
+        def now(cls, tz=None):
+            return real(2026, 1, 1, 0, 0, 0, tzinfo=tz)
+    monkeypatch.setattr(r.base, "datetime", Frozen)
+    fake_unity(monkeypatch, [(0, False, OK)] * 8)
+    monkeypatch.setattr(r, "wait_listening", lambda n, s: True)
+    assert r.main(args + ["Trace"]) == 0
+    assert r.main(args + ["Trace"]) == 0
+    assert sorted(d.name for d in (tmp / "o").iterdir()) == ["run-20260101T000000Z", "run-20260101T000000Z-1"]
+
+
+def test_unexecutable_unity_is_a_preflight_exit_2(env, monkeypatch, capsys):
+    tmp, calls, args = env
+    (tmp / "Unity").chmod(0o644)
+    seen = fake_unity(monkeypatch, [])
+    assert r.main(args) == 2
+    assert "not executable" in capsys.readouterr().err
+    assert seen == [] and not any(c[:2] == ["docker", "run"] for c in calls)
+
+
+def test_sigint_during_unity_returns_130_and_removes_container(env, monkeypatch):
+    tmp, calls, args = env
+    monkeypatch.setattr(r, "wait_listening", lambda n, s: True)
+
+    def interrupted(cmd, timeout):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(r.base, "run_unity", interrupted)
+    assert r.main(args + ["Trace"]) == 130
+    assert calls[-1] == ["docker", "rm", "-f", "sim-ros-unity-runner"]
+    assert json.loads((next((tmp / "o").iterdir()) / "meta.json").read_text())["interrupted"] is True
