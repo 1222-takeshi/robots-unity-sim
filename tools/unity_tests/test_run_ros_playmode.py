@@ -186,3 +186,16 @@ def test_sigint_during_unity_returns_130_and_removes_container(env, monkeypatch)
     assert r.main(args + ["Trace"]) == 130
     assert calls[-1] == ["docker", "rm", "-f", "sim-ros-unity-runner"]
     assert json.loads((next((tmp / "o").iterdir()) / "meta.json").read_text())["interrupted"] is True
+
+
+def test_interrupt_before_unity_does_not_claim_a_kill(env, monkeypatch, capsys):
+    tmp, calls, args = env
+
+    def interrupted(n, s):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(r, "wait_listening", interrupted)
+    seen = fake_unity(monkeypatch, [])
+    assert r.main(args + ["Trace"]) == 130
+    err = capsys.readouterr().err
+    assert seen == [] and "Unity process group killed" not in err and "Traceback" not in err
+    assert calls[-1] == ["docker", "rm", "-f", "sim-ros-unity-runner"]

@@ -55,21 +55,46 @@ def build_command(unity, project, results, log, filter_=None):
     return cmd
 
 
+def kill_group_and_reap(proc):
+    """SIGKILL the editor's process group and reap it; further Ctrl-C during this is ignored."""
+    while True:
+        try:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+            return
+        except KeyboardInterrupt:
+            continue
+
+
 def run_unity(cmd, timeout):
-    """Return (exit_code, timed_out); the editor's process group is killed on timeout."""
-    proc = subprocess.Popen(cmd, start_new_session=True)
+    """Return (exit_code, timed_out); the editor's process group is killed on timeout or Ctrl-C."""
+    proc = None
+    early = []
     try:
+        # Until Popen has returned and proc is bound there is no pid to clean up, so a Ctrl-C in that
+        # window is only recorded and replayed once the try below can handle it.
+        old = signal.signal(signal.SIGINT, lambda *_: early.append(True))
+    except ValueError:  # not the main thread: no handler swap possible
+        old = None
+    try:
+        try:
+            proc = subprocess.Popen(cmd, start_new_session=True)
+        finally:
+            if old is not None:
+                signal.signal(signal.SIGINT, old)
+        if early:
+            raise KeyboardInterrupt
         return proc.wait(timeout=timeout), False
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
         return proc.wait(), True
     except KeyboardInterrupt:
         # Unity runs in its own session, so Ctrl-C does not reach it: kill the group, then re-raise.
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        proc.wait()
+        if proc is not None:
+            kill_group_and_reap(proc)
         raise
 
 
@@ -116,16 +141,16 @@ def main(argv=None):
         began = datetime.now(timezone.utc).isoformat()
         try:
             code, timed_out = run_unity(cmd, a.timeout)
+            summary = summarizer.summarize(results, code, timed_out)
+            summary["results_file"] = results.name
+            (out / f"summary_{i}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+            meta["runs"].append({"run": i, "started": began, "exit_code": code, "timed_out": timed_out,
+                                 "category": summary["category"],
+                                 "command": [redact(c, out) for c in cmd[1:]]})
         except KeyboardInterrupt:
             interrupted = True
-            print(f"run {i}/{a.repeat}: interrupted; Unity process group killed", file=sys.stderr)
+            print(f"run {i}/{a.repeat}: interrupted; Unity process group (if started) killed", file=sys.stderr)
             break
-        summary = summarizer.summarize(results, code, timed_out)
-        summary["results_file"] = results.name
-        (out / f"summary_{i}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
-        meta["runs"].append({"run": i, "started": began, "exit_code": code, "timed_out": timed_out,
-                             "category": summary["category"],
-                             "command": [redact(c, out) for c in cmd[1:]]})
         print(f"run {i}/{a.repeat}: category={summary['category']} exit_code={code}", file=sys.stderr)
     meta["finished"] = datetime.now(timezone.utc).isoformat()
     if interrupted:

@@ -146,7 +146,7 @@ def main(argv=None):
             meta["tests"][t] = {"category": s["category"], "exit_code": s["exit_code"], "counts": s.get("counts")}
             print(f"{t}: category={s['category']} exit_code={s['exit_code']}", file=sys.stderr)
     except KeyboardInterrupt:
-        print("interrupted; Unity process group killed, container removed", file=sys.stderr)
+        print("interrupted; any running Unity process group was killed, container removed", file=sys.stderr)
         meta["interrupted"] = True
         return 130
     finally:

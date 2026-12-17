@@ -162,3 +162,96 @@ def test_sigint_kills_the_unity_process_group(tmp_path):
     assert not _alive(pgid)
     meta = json.loads(next((tmp_path / "o").iterdir()).joinpath("meta.json").read_text())
     assert meta["interrupted"] is True
+
+
+class _InterruptingPopen(subprocess.Popen):
+    """Real Popen that lets SIGINT land right after the child has started (before run_unity's try)."""
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.spawned.append(self)
+        os.kill(os.getpid(), signal.SIGINT)
+        time.sleep(0.2)  # let the handler run before Popen() returns
+
+
+def _spawn_fake_unity(tmp_path):
+    fake = tmp_path / "fakeunity.sh"
+    fake.write_text("#!/bin/bash\nsleep 300 &\nwait\n")
+    fake.chmod(0o755)
+    return fake
+
+
+def test_sigint_right_after_popen_still_kills_group_and_records_meta(tmp_path, monkeypatch, capsys):
+    fake = _spawn_fake_unity(tmp_path)
+    monkeypatch.setenv("UNITY", str(fake))
+    spawned = []
+    _InterruptingPopen.spawned = spawned
+    monkeypatch.setattr(r.subprocess, "Popen", _InterruptingPopen)
+    try:
+        assert r.main(["--out-dir", str(tmp_path / "o"), "--timeout", "300"]) == 130
+        pgid = spawned[0].pid
+        for _ in range(50):
+            if not _alive(pgid):
+                break
+            time.sleep(0.1)
+        assert not _alive(pgid)
+    finally:
+        for p in spawned:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            p.wait()
+    assert "Traceback" not in capsys.readouterr().err
+    meta = json.loads(next((tmp_path / "o").iterdir()).joinpath("meta.json").read_text())
+    assert meta["interrupted"] is True and meta["runs"] == []
+
+
+@pytest.mark.parametrize("where", ["summarize", "summary_write"])
+def test_sigint_after_unity_returns_records_meta_and_exits_130(env, monkeypatch, capsys, where):
+    fake_unity(monkeypatch, [(0, False, PASSED)])
+    if where == "summarize":
+        def boom(*a, **kw):
+            raise KeyboardInterrupt
+        monkeypatch.setattr(r.summarizer, "summarize", boom)
+    else:
+        real = r.Path.write_text
+
+        def write_text(self, *a, **kw):
+            if self.name.startswith("summary_"):
+                raise KeyboardInterrupt
+            return real(self, *a, **kw)
+        monkeypatch.setattr(r.Path, "write_text", write_text)
+    assert r.main(["--out-dir", str(env / "o")]) == 130
+    assert "Traceback" not in capsys.readouterr().err
+    meta = json.loads(next((env / "o").iterdir()).joinpath("meta.json").read_text())
+    assert meta["interrupted"] is True and meta["runs"] == []
+
+
+def test_second_ctrl_c_while_reaping_is_absorbed(tmp_path):
+    class Proc:
+        pid = None
+        def __init__(self):
+            self.waits = 0
+        def wait(self, timeout=None):
+            self.waits += 1
+            if self.waits <= 2:
+                raise KeyboardInterrupt  # 1st: user Ctrl-C in main wait; 2nd: double Ctrl-C after killpg
+            return -9
+    p = Proc()
+    child = subprocess.Popen(["sleep", "300"], start_new_session=True)
+    p.pid = child.pid
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            orig = r.subprocess.Popen
+            r.subprocess.Popen = lambda *a, **k: p
+            try:
+                r.run_unity(["x"], 300)
+            finally:
+                r.subprocess.Popen = orig
+        assert p.waits == 3
+        child.wait(timeout=5)
+        assert child.returncode == -9
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
