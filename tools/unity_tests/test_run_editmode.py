@@ -255,3 +255,107 @@ def test_second_ctrl_c_while_reaping_is_absorbed(tmp_path):
         if child.poll() is None:
             child.kill()
             child.wait()
+
+
+def test_sigint_between_repeat_runs_records_meta_and_exits_130(env, monkeypatch, capsys):
+    fake_unity(monkeypatch, [(0, False, PASSED), (0, False, PASSED)])
+    real = r.build_command
+    n = []
+
+    def build(*a, **kw):
+        n.append(1)
+        if len(n) == 2:  # between run 1 finishing and run 2 reaching run_unity
+            raise KeyboardInterrupt
+        return real(*a, **kw)
+    monkeypatch.setattr(r, "build_command", build)
+    assert r.main(["--repeat", "2", "--out-dir", str(env / "o")]) == 130
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and "run 2/2: interrupted" in err
+    run_dir = next((env / "o").iterdir())
+    meta = json.loads((run_dir / "meta.json").read_text())
+    assert meta["interrupted"] is True and [x["run"] for x in meta["runs"]] == [1]
+
+
+class _TimeoutThenReap:
+    """wait(): 1st TimeoutExpired (the run timed out); later a Ctrl-C, then the reaped exit code."""
+    def __init__(self, pid, interrupt_in_reap):
+        self.pid, self.waits, self.interrupt = pid, 0, interrupt_in_reap
+
+    def wait(self, timeout=None):
+        self.waits += 1
+        if self.waits == 1:
+            raise subprocess.TimeoutExpired("x", timeout)
+        if self.waits == 2 and self.interrupt:
+            raise KeyboardInterrupt
+        return -9
+
+
+def test_ctrl_c_while_reaping_after_timeout_is_absorbed(tmp_path, monkeypatch):
+    child = subprocess.Popen(["sleep", "300"], start_new_session=True)
+    try:
+        monkeypatch.setattr(r.subprocess, "Popen", lambda *a, **k: _TimeoutThenReap(child.pid, True))
+        assert r.run_unity(["x"], 1) == (-9, True)
+        child.wait(timeout=5)
+        assert child.returncode == -9
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
+
+
+def test_ctrl_c_at_start_of_timeout_handler_still_kills_group(tmp_path, monkeypatch):
+    child = subprocess.Popen(["sleep", "300"], start_new_session=True)
+    real = r.kill_group_and_reap
+    calls = []
+
+    def reap(proc):
+        calls.append(1)
+        if len(calls) == 1:
+            raise KeyboardInterrupt  # lands inside the TimeoutExpired handler, before any kill
+        return real(proc)
+    try:
+        monkeypatch.setattr(r.subprocess, "Popen", lambda *a, **k: _TimeoutThenReap(child.pid, False))
+        monkeypatch.setattr(r, "kill_group_and_reap", reap)
+        with pytest.raises(KeyboardInterrupt):
+            r.run_unity(["x"], 1)
+        child.wait(timeout=5)
+        assert child.returncode == -9 and len(calls) == 2
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
+
+
+def test_sigint_handler_is_restored_after_a_normal_run():
+    before = signal.getsignal(signal.SIGINT)
+    assert r.run_unity(["true"], 10) == (0, False)
+    assert signal.getsignal(signal.SIGINT) is before
+
+
+def test_non_python_previous_handler_is_restored_to_the_default_handler(monkeypatch):
+    real, calls = signal.signal, []
+
+    def fake(sig, handler):
+        calls.append(handler)
+        return None if len(calls) == 1 else real(sig, handler)  # first call: old handler not set from Python
+    monkeypatch.setattr(r.signal, "signal", fake)
+    before = signal.getsignal(signal.SIGINT)
+    try:
+        assert r.run_unity(["true"], 10) == (0, False)
+    finally:
+        real(signal.SIGINT, before)
+    assert calls[-1] is signal.default_int_handler
+
+
+def test_interrupted_meta_write_leaves_the_old_file_whole(tmp_path, monkeypatch):
+    meta = tmp_path / "meta.json"
+    r.write_json_atomic(meta, {"v": 1})
+    real = r.Path.write_text
+
+    def write_text(self, *a, **kw):
+        real(self, "{\"v\": 2, \"half", *a[1:], **kw)  # a partial write ...
+        raise KeyboardInterrupt  # ... then Ctrl-C
+    monkeypatch.setattr(r.Path, "write_text", write_text)
+    with pytest.raises(KeyboardInterrupt):
+        r.write_json_atomic(meta, {"v": 2})
+    assert json.loads(meta.read_text()) == {"v": 1}

@@ -56,43 +56,53 @@ def build_command(unity, project, results, log, filter_=None):
 
 
 def kill_group_and_reap(proc):
-    """SIGKILL the editor's process group and reap it; further Ctrl-C during this is ignored."""
+    """SIGKILL the editor's process group and reap it, returning its exit code; Ctrl-C during this is ignored."""
     while True:
         try:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            proc.wait()
-            return
+            return proc.wait()
         except KeyboardInterrupt:
             continue
+
+
+def write_json_atomic(path, data):
+    """Write via a temp file and rename, so a Ctrl-C leaves the old file or the whole new one, never half."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    os.replace(tmp, path)
 
 
 def run_unity(cmd, timeout):
     """Return (exit_code, timed_out); the editor's process group is killed on timeout or Ctrl-C."""
     proc = None
     early = []
+    swapped = False
     try:
         # Until Popen has returned and proc is bound there is no pid to clean up, so a Ctrl-C in that
         # window is only recorded and replayed once the try below can handle it.
         old = signal.signal(signal.SIGINT, lambda *_: early.append(True))
+        swapped = True
     except ValueError:  # not the main thread: no handler swap possible
-        old = None
+        pass
     try:
         try:
-            proc = subprocess.Popen(cmd, start_new_session=True)
-        finally:
-            if old is not None:
-                signal.signal(signal.SIGINT, old)
-        if early:
-            raise KeyboardInterrupt
-        return proc.wait(timeout=timeout), False
-    except subprocess.TimeoutExpired:
-        os.killpg(proc.pid, signal.SIGKILL)
-        return proc.wait(), True
+            try:
+                proc = subprocess.Popen(cmd, start_new_session=True)
+            finally:
+                if swapped:
+                    # signal.signal returns None when the old handler was not set from Python.
+                    signal.signal(signal.SIGINT, old if old is not None else signal.default_int_handler)
+            if early:
+                raise KeyboardInterrupt
+            return proc.wait(timeout=timeout), False
+        except subprocess.TimeoutExpired:
+            return kill_group_and_reap(proc), True
     except KeyboardInterrupt:
         # Unity runs in its own session, so Ctrl-C does not reach it: kill the group, then re-raise.
+        # This also covers a Ctrl-C that lands inside the timeout handler above.
         if proc is not None:
             kill_group_and_reap(proc)
         raise
@@ -135,11 +145,12 @@ def main(argv=None):
     meta = {"started": datetime.now(timezone.utc).isoformat(), "repeat": a.repeat,
             "timeout_seconds": a.timeout, "filter": a.filter, "unity": unity.name, "runs": []}
     interrupted = False
-    for i in range(1, a.repeat + 1):
-        results, log = out / f"results_{i}.xml", out / f"unity_{i}.log"
-        cmd = build_command(unity, REPO / "unity", results, log, a.filter)
-        began = datetime.now(timezone.utc).isoformat()
-        try:
+    i = 0
+    try:
+        for i in range(1, a.repeat + 1):
+            results, log = out / f"results_{i}.xml", out / f"unity_{i}.log"
+            cmd = build_command(unity, REPO / "unity", results, log, a.filter)
+            began = datetime.now(timezone.utc).isoformat()
             code, timed_out = run_unity(cmd, a.timeout)
             summary = summarizer.summarize(results, code, timed_out)
             summary["results_file"] = results.name
@@ -147,15 +158,14 @@ def main(argv=None):
             meta["runs"].append({"run": i, "started": began, "exit_code": code, "timed_out": timed_out,
                                  "category": summary["category"],
                                  "command": [redact(c, out) for c in cmd[1:]]})
-        except KeyboardInterrupt:
-            interrupted = True
-            print(f"run {i}/{a.repeat}: interrupted; Unity process group (if started) killed", file=sys.stderr)
-            break
-        print(f"run {i}/{a.repeat}: category={summary['category']} exit_code={code}", file=sys.stderr)
+            print(f"run {i}/{a.repeat}: category={summary['category']} exit_code={code}", file=sys.stderr)
+    except KeyboardInterrupt:
+        interrupted = True
+        print(f"run {i}/{a.repeat}: interrupted; Unity process group (if started) killed", file=sys.stderr)
     meta["finished"] = datetime.now(timezone.utc).isoformat()
     if interrupted:
         meta["interrupted"] = True
-    (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+    write_json_atomic(out / "meta.json", meta)
     if interrupted:
         return 130
     return 0 if all(r["category"] == "tests_passed" for r in meta["runs"]) else 1

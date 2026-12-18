@@ -199,3 +199,27 @@ def test_interrupt_before_unity_does_not_claim_a_kill(env, monkeypatch, capsys):
     err = capsys.readouterr().err
     assert seen == [] and "Unity process group killed" not in err and "Traceback" not in err
     assert calls[-1] == ["docker", "rm", "-f", "sim-ros-unity-runner"]
+
+
+def test_second_ctrl_c_while_removing_the_container_is_absorbed(env, monkeypatch, capsys):
+    tmp, calls, args = env
+    monkeypatch.setattr(r, "wait_listening", lambda n, s: True)
+    seen = fake_unity(monkeypatch, [])
+
+    def interrupted(cmd, timeout):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(r.base, "run_unity", interrupted)
+    inner, rm = r.sh, []
+
+    def sh(argv, **kw):
+        if argv[:3] == ["docker", "rm", "-f"]:
+            rm.append(argv)
+            if len(rm) == 1:
+                raise KeyboardInterrupt  # double Ctrl-C while the container is being removed
+        return inner(argv, **kw)
+    monkeypatch.setattr(r, "sh", sh)
+    assert r.main(args + ["Trace"]) == 130
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and len(rm) == 2
+    assert "container removed" not in err  # removal had not happened when the message was printed
+    assert json.loads((next((tmp / "o").iterdir()) / "meta.json").read_text())["interrupted"] is True

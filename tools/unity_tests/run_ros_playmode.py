@@ -83,6 +83,16 @@ def preflight(a, unity):
     return errs
 
 
+def remove_container(name):
+    """docker rm -f our container (preflight showed the name was free); a further Ctrl-C only restarts it."""
+    while True:
+        try:
+            sh(["docker", "rm", "-f", name])
+            return
+        except KeyboardInterrupt:
+            continue
+
+
 def wait_listening(name, seconds):
     hexport = f"{10000:04X}"
     for _ in range(seconds):
@@ -146,13 +156,13 @@ def main(argv=None):
             meta["tests"][t] = {"category": s["category"], "exit_code": s["exit_code"], "counts": s.get("counts")}
             print(f"{t}: category={s['category']} exit_code={s['exit_code']}", file=sys.stderr)
     except KeyboardInterrupt:
-        print("interrupted; any running Unity process group was killed, container removed", file=sys.stderr)
+        print("interrupted; any running Unity process group was killed, removing container", file=sys.stderr)
         meta["interrupted"] = True
         return 130
     finally:
-        sh(["docker", "rm", "-f", a.container])  # preflight showed the name was free: ours only
+        remove_container(a.container)
         meta["finished"] = datetime.now(timezone.utc).isoformat()
-        (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+        base.write_json_atomic(out / "meta.json", meta)
     return 0 if all(t["category"] == "tests_passed" for t in meta["tests"].values()) else 1
 
 
