@@ -1,0 +1,77 @@
+# Unity Tests: run the Unity EditMode tests and the ROS PlayMode tests on a
+# Mac self-hosted runner (labels mac-unity).
+#
+# The Unity editor has no Linux ARM64 build, so these jobs cannot run on the
+# hosted runners or on Linux self-hosted runners. The Mac runner is a single
+# runner, so the two jobs queue and run one at a time.
+#
+# The PlayMode job uses tools/unity_tests/run_ros_playmode.py. The
+# balance_bot_control package and its parameter file are not part of this
+# repository; the runner host provides them and exposes their paths through
+# the runner .env file (BALANCE_BOT_CONTROL_SRC / BALANCE_BOT_PARAMS). The
+# ROS image robots-unity-sim/ros-humble:f1 must also exist on the host
+# (built from docker/ros-humble); nothing is pulled. See
+# docs/unity_tests/ci.md.
+#
+# Check names are fixed by the job names: unity-editmode-tests and
+# unity-playmode-ros-tests.
+
+name: Unity Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "unity/**"
+      - "tools/unity_tests/**"
+      - ".github/workflows/unity-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editmode-tests:
+    name: unity-editmode-tests
+    runs-on: [self-hosted, macOS, ARM64, mac-unity]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Unity EditMode tests
+        run: >-
+          python3 tools/unity_tests/run_editmode.py
+          --timeout 1200
+          --out-dir "${RUNNER_TEMP}/editmode-out"
+
+  playmode-ros-tests:
+    name: unity-playmode-ros-tests
+    runs-on: [self-hosted, macOS, ARM64, mac-unity]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Docker Desktop if it is not running
+        run: |
+          export PATH="/Applications/Docker.app/Contents/Resources/bin:${PATH}"
+          if ! docker info >/dev/null 2>&1; then
+            open -a Docker
+            for i in $(seq 1 60); do
+              docker info >/dev/null 2>&1 && break
+              sleep 5
+            done
+          fi
+          docker info >/dev/null
+
+      - name: Run ROS PlayMode tests
+        run: |
+          export PATH="/Applications/Docker.app/Contents/Resources/bin:${PATH}"
+          if [ -z "${BALANCE_BOT_CONTROL_SRC:-}" ] || [ -z "${BALANCE_BOT_PARAMS:-}" ]; then
+            echo "BALANCE_BOT_CONTROL_SRC / BALANCE_BOT_PARAMS are not set in the runner .env file" >&2
+            exit 1
+          fi
+          python3 tools/unity_tests/run_ros_playmode.py \
+            --control-src "${BALANCE_BOT_CONTROL_SRC}" \
+            --params "${BALANCE_BOT_PARAMS}" \
+            --timeout 600 \
+            --out-dir "${RUNNER_TEMP}/playmode-out"
